@@ -48,7 +48,7 @@ try {
     const marker = ` qg02-${viewport.name}`;
     await demoInput.fill(`${before.replace(/ qg02-.*$/, "")}${marker}`);
     const demoUpdate = page.waitForResponse((response) => response.url().endsWith("/api/v1/demo/1") && response.request().method() === "PATCH");
-    await page.getByTestId("demo-save").click();
+    await demoInput.press("Enter");
     const demoResponse = await demoUpdate;
     if (!demoResponse.ok()) throw new Error(`Demo update failed with HTTP ${demoResponse.status()}: ${await demoResponse.text()}`);
     await page.waitForTimeout(100);
