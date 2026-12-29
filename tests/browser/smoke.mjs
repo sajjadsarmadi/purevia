@@ -200,34 +200,43 @@ async function restartApi() {
   return child;
 }
 async function runScenarioD(page, viewport) {
-  await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
-  await page.locator("#demo-name").waitFor({ state: "visible" });
-  const apiPid = readPid();
-  assert(apiPid, "ci-logs/api.pid is required for isolated API outage test");
-  terminatePid(apiPid);
-  await waitForHealthDown();
-  const failedRequests = [];
-  page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? "unknown" }));
-  await page.locator("#demo-name").fill(`qg-final-outage-${nowTag()}`);
-  await page.getByTestId("demo-save").press("Enter");
-  const alert = page.getByRole("alert");
-  await alert.waitFor({ state: "visible" });
-  const errorText = await alert.innerText();
-  assert(!/stack|TypeError|Error:\s|at \//i.test(errorText), "outage error exposed internal details");
-  assert(/ارتباط|سرویس|ذخیره/i.test(errorText), "outage message is not user-readable");
-  apiRestart = await restartApi();
-  const retry = alert.getByRole("button", { name: "تلاش مجدد" });
-  await retry.focus(); await page.keyboard.press("Enter");
-  await page.locator("#demo-name").waitFor({ state: "visible" });
-  const recoveredValue = `qg-final-recovered-${nowTag()}`;
-  await page.locator("#demo-name").fill(recoveredValue);
-  await page.getByTestId("demo-save").press("Enter");
-  await page.getByText(/آخرین تغییر:/).waitFor({ state: "visible" });
-  await page.reload({ waitUntil: "networkidle" });
-  assert(await page.locator("#demo-name").inputValue() === recoveredValue, "retry did not recover and persist data");
-  const a11y = await axe(page);
-  await page.screenshot({ path: path.join(evidenceDir, `D-${viewport.name}.png`), fullPage: true });
-  return { status: "PASS", viewport: viewport.name, expected: "API stop, safe error, restart, keyboard retry, persistence", actual: { apiPid, errorText, recoveredValue, expectedNetworkErrors: failedRequests.length }, axe: a11y };
+  let outageStarted = false;
+  try {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
+    await page.locator("#demo-name").waitFor({ state: "visible" });
+    const apiPid = readPid();
+    assert(apiPid, "ci-logs/api.pid is required for isolated API outage test");
+    terminatePid(apiPid);
+    await waitForHealthDown();
+    outageStarted = true;
+    const failedRequests = [];
+    page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? "unknown" }));
+    await page.locator("#demo-name").fill(`qg-final-outage-${nowTag()}`);
+    await page.getByTestId("demo-save").press("Enter");
+    const alert = page.locator("div.notice.error[role='alert']");
+    await alert.waitFor({ state: "visible" });
+    const errorText = await alert.innerText();
+    assert(!/stack|TypeError|Error:\s|at \//i.test(errorText), "outage error exposed internal details");
+    assert(/ارتباط|سرویس|ذخیره/i.test(errorText), "outage message is not user-readable");
+    apiRestart = await restartApi();
+    outageStarted = false;
+    const retry = alert.getByRole("button", { name: "تلاش مجدد" });
+    await retry.focus(); await page.keyboard.press("Enter");
+    await page.locator("#demo-name").waitFor({ state: "visible" });
+    const recoveredValue = `qg-final-recovered-${nowTag()}`;
+    await page.locator("#demo-name").fill(recoveredValue);
+    await page.getByTestId("demo-save").press("Enter");
+    await page.getByText(/آخرین تغییر:/).waitFor({ state: "visible" });
+    await page.reload({ waitUntil: "networkidle" });
+    assert(await page.locator("#demo-name").inputValue() === recoveredValue, "retry did not recover and persist data");
+    const a11y = await axe(page);
+    await page.screenshot({ path: path.join(evidenceDir, `D-${viewport.name}.png`), fullPage: true });
+    return { status: "PASS", viewport: viewport.name, expected: "API stop, safe error, restart, keyboard retry, persistence", actual: { apiPid, errorText, recoveredValue, expectedNetworkErrors: failedRequests.length }, axe: a11y };
+  } finally {
+    if (outageStarted) {
+      try { apiRestart = await restartApi(); } catch { /* report the original outage failure */ }
+    }
+  }
 }
 async function focusInfo(page) { return page.evaluate(() => { const element = document.activeElement; if (!element) return null; const style = getComputedStyle(element); return { tag: element.tagName, type: element.getAttribute("type"), id: element.id, text: element.textContent?.slice(0, 60), visible: style.visibility !== "hidden" && style.display !== "none", focusVisible: style.outlineStyle !== "none" || style.boxShadow !== "none" }; }); }
 async function tabUntil(page, predicate, limit = 80) {

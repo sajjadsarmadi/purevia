@@ -8,9 +8,14 @@ export type Category = { id: string; title: string; slug: string; description: s
 export type DemoItem = { id: number; name: string; description: string; createdAt: string; updatedAt: string };
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, { ...init, cache: "no-store" });
-  if (!response.ok) { const body = await response.json().catch(() => null) as { error?: { message?: string } } | null; throw new Error(body?.error?.message ?? "ارتباط با سرویس برقرار نشد."); }
-  return response.json() as Promise<T>;
+  try {
+    const response = await fetch(`${apiBaseUrl}${path}`, { ...init, cache: "no-store" });
+    if (!response.ok) { const body = await response.json().catch(() => null) as { error?: { message?: string } } | null; throw new Error(body?.error?.message ?? "ارتباط با سرویس برقرار نشد."); }
+    return response.json() as Promise<T>;
+  } catch (error) {
+    if (error instanceof Error && error.message !== "Failed to fetch") throw error;
+    throw new Error("ارتباط با سرویس برقرار نشد.");
+  }
 }
 
 export function getDemo() { return apiRequest<{ data: DemoItem }>("/api/v1/demo"); }
