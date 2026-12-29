@@ -130,6 +130,7 @@ try {
       const compareBox = page.getByLabel("مقایسه").first();
       await compareBox.check();
       await page.getByRole("link", { name: /مشاهده مقایسه/ }).click();
+      await page.waitForURL(/\/compare/);
       await page.waitForLoadState("networkidle");
       checks.comparePage = await page.getByText("محصولات کنار هم").count() > 0;
       await page.goto(`${baseUrl}/products/${encodeURIComponent(slug)}`, { waitUntil: "networkidle" });
