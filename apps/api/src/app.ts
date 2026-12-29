@@ -9,7 +9,7 @@ import type { AppDb } from "./db/client.js";
 
 export async function buildApp(db: AppDb, corsOrigin = "http://localhost:3000") {
   const app = Fastify({ logger: false });
-  await app.register(cors, { origin: corsOrigin });
+  await app.register(cors, { origin: corsOrigin, methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] });
   await registerHealthRoute(app);
   await registerDemoRoutes(app, db);
   await registerCatalogRoutes(app, db);

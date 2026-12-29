@@ -65,7 +65,7 @@ nav a:hover,.text-link:hover { color:var(--accent); }
 .stock { border-radius:999px; padding:5px 8px; font-size:10px; background:#e9f4e9; color:var(--accent); }
 .stock-out_of_stock { background:#f6e8e5; color:#a34635; }
 .stock-low_stock { background:#fff2d6; color:#986500; }
-.compare-check { margin-top:14px; display:flex !important; grid-template-columns:none !important; align-items:center; font-size:12px; color:var(--muted); }
+.compare-check { margin-top:14px; display:flex !important; grid-template-columns:none !important; align-items:center; font-size:12px; color:#4f5d54; }
 .compare-dock { position:sticky; bottom:14px; margin:18px auto 0; width:max-content; max-width:100%; padding:12px 18px; background:var(--ink); color:#fff; border-radius:999px; display:flex; gap:18px; align-items:center; box-shadow:0 15px 40px rgba(20,35,29,.25); }
 .compare-dock a { color:#b8dabb; font-weight:700; }
 .product-detail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:42px; padding:48px 0; }
