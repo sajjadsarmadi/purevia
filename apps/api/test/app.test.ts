@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { buildApp } from "../src/app.js";
 import { createDb } from "../src/db/client.js";
+import { demoItemColumnNames } from "../src/db/schema.js";
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
 function testDb() {
   const { sqlite, db } = createDb(":memory:");
@@ -10,6 +17,15 @@ function testDb() {
 }
 
 describe("Purevia API", () => {
+  it("keeps the SQL migration aligned with the Drizzle schema columns", () => {
+    const sqlite = new DatabaseSync(":memory:");
+    const migration = fs.readFileSync(path.join(currentDir, "../src/db/migrations.sql"), "utf8");
+    sqlite.exec(migration);
+    const columns = sqlite.prepare("PRAGMA table_info(demo_items)").all().map((row) => String((row as { name: unknown }).name));
+    expect(columns).toEqual([...demoItemColumnNames]);
+    sqlite.close();
+  });
+
   it("returns a safe health response", async () => {
     const { sqlite, db } = testDb();
     const app = await buildApp(db);

@@ -1,3 +1,4 @@
+-- Canonical table shape mirrors demoItems in src/db/schema.ts.
 CREATE TABLE IF NOT EXISTS demo_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,

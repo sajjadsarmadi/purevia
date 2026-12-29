@@ -7,24 +7,29 @@ Purevia is a Persian RTL commerce foundation. This repository contains the stage
 - pnpm workspace
 - Next.js App Router + TypeScript
 - Fastify + TypeScript
-- SQLite (`node:sqlite`) + Drizzle ORM
+- SQLite (`node:sqlite`) + Drizzle schema contract
 - Vitest for API tests
 
-## Run locally
+## Reproducible local setup
 
-Requirements: Node.js 24+, pnpm 11+.
+Requirements are intentionally pinned to Node.js 24 and pnpm 11. The repository declares the supported range and pins pnpm through `packageManager`.
 
 ```bash
+node --version       # v24.x
+corepack enable
+corepack prepare pnpm@11.25.0 --activate
+pnpm --version       # 11.x
 pnpm install --frozen-lockfile
-pnpm db:migrate
-pnpm db:seed
+pnpm setup:local
 ```
 
-In two terminals:
+`setup:local` builds the API, applies the idempotent SQLite migration, and inserts the synthetic seed only when it is missing. It is safe to run repeatedly.
+
+Run the two services in separate terminals:
 
 ```bash
-pnpm --filter @purevia/api dev
-pnpm --filter @purevia/web dev
+pnpm dev:api
+pnpm dev:web
 ```
 
 Open <http://localhost:3000>. The web app reads the demo item through the API. Use the update form to change the record, then reload to verify the value came from SQLite.
@@ -38,6 +43,8 @@ pnpm test
 pnpm build
 ```
 
+For a clean verification run, use `pnpm install --frozen-lockfile` first. The lockfile has optional peer auto-installation disabled because this project uses Node 24's built-in `node:sqlite`; an unused native `better-sqlite3` package is not installed.
+
 The API is available at <http://localhost:4000>.
 
 - `GET /health`
@@ -49,3 +56,14 @@ The health response intentionally does not expose database details or secrets. A
 ## Stage boundary
 
 This stage uses only synthetic demo data. It does not implement real authentication, OTP, payments, inventory operations, health data, or public staff routes. It does not publish or change DNS/hosting.
+
+## Drizzle and SQL boundary
+
+The source of truth for the demo table's names and nullability is `apps/api/src/db/schema.ts` (Drizzle schema). The committed SQL migration in `apps/api/src/db/migrations.sql` mirrors that table and is checked by an API test using `PRAGMA table_info`. The runtime repository uses Node 24's built-in `node:sqlite` prepared statements instead of a Drizzle driver because the built-in driver avoids a native dependency in this local stage. This is deliberate, not an accidental mix: add or rename a column in both files and keep the schema-alignment test green. The browser never opens SQLite; only the Fastify process owns the database connection.
+
+## Local troubleshooting
+
+- If port 4000 or 3000 is occupied, set `API_PORT` or pass `PORT` to the corresponding service.
+- If the demo database needs to be reset, stop the API and remove `apps/api/data/purevia.sqlite*`, then run `pnpm setup:local` again.
+- `pnpm --filter @purevia/api start` is a production start command and expects `pnpm build` to have run first.
+- The cloud verification sandbox can deny Node's network-interface probe (`uv_interface_addresses`), which prevents `next start` from listening there. That is an environment limitation, not an application build failure; browser verification should be run on a normal local machine.
