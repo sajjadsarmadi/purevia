@@ -32,3 +32,6 @@ export function adminCreateCategory(client: AdminClient, body: unknown) { return
 export function adminGetBatches(client: AdminClient) { return apiRequest<{ data: Array<Record<string, unknown>> }>("/api/v1/admin/inventory/batches", { headers: adminHeaders(client) }); }
 export function adminCreateBatch(client: AdminClient, body: unknown) { return apiRequest<{ data: Record<string, unknown> }>("/api/v1/admin/inventory/batches", { method: "POST", headers: adminHeaders(client), body: JSON.stringify(body) }); }
 export function adminCreateMedia(client: AdminClient, body: unknown) { return apiRequest<{ data: Record<string, unknown> }>("/api/v1/admin/media", { method: "POST", headers: adminHeaders(client), body: JSON.stringify(body) }); }
+
+export function adminCreateMovement(client: AdminClient, body: unknown) { return apiRequest<{ data: Record<string, unknown> }>("/api/v1/admin/inventory/movements", { method: "POST", headers: adminHeaders(client), body: JSON.stringify(body) }); }
+export function adminAttachMedia(client: AdminClient, productId: string, body: unknown) { return apiRequest<{ data: Record<string, unknown> }>(`/api/v1/admin/products/${encodeURIComponent(productId)}/media`, { method: "POST", headers: adminHeaders(client), body: JSON.stringify(body) }); }
