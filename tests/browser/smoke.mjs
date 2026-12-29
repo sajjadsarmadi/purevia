@@ -75,6 +75,19 @@ try {
       await page.getByRole("button", { name: "ذخیره محصول" }).click();
       await page.getByText("محصول ایجاد شد.").waitFor({ state: "visible" });
       checks.adminProductCreated = true;
+      const brandForm = page.locator("form").filter({ has: page.getByRole("heading", { name: "برند", exact: true }) }).first();
+      await brandForm.getByPlaceholder("نام فارسی").fill("برند آزمون مرورگر");
+      await brandForm.getByPlaceholder("نام انگلیسی").fill("Browser QA Brand");
+      await brandForm.getByPlaceholder("slug").fill(`qg02-brand-${Date.now()}`);
+      await brandForm.getByRole("button", { name: "ذخیره برند" }).click();
+      await page.getByText("برند ایجاد شد.").waitFor({ state: "visible" });
+      checks.brandCreated = true;
+      const categoryForm = page.locator("form").filter({ has: page.getByRole("heading", { name: "دسته‌بندی", exact: true }) }).first();
+      await categoryForm.getByPlaceholder("عنوان").fill("دسته آزمون مرورگر");
+      await categoryForm.getByPlaceholder("slug").fill(`qg02-category-${Date.now()}`);
+      await categoryForm.getByRole("button", { name: "ذخیره دسته‌بندی" }).click();
+      await page.getByText("دسته‌بندی ایجاد شد.").waitFor({ state: "visible" });
+      checks.categoryCreated = true;
       const productId = await page.locator("[data-product-id]").filter({ hasText: "محصول آزمون مرورگر" }).first().getAttribute("data-product-id");
       const batchForm = page.locator("form").filter({ hasText: "سری انبار" }).first();
       await batchForm.getByPlaceholder("شناسه محصول").fill(productId ?? "product-sample-001");
@@ -109,6 +122,16 @@ try {
       checks.inventoryMovementRecorded = movementResponse.ok();
       checks.mediaAttached = true;
       await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-admin.png`), fullPage: true });
+      await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+      const publicSearch = page.getByLabel("جست‌وجوی محصولات");
+      await publicSearch.fill("محصول آزمون مرورگر");
+      await page.getByText("محصول آزمون مرورگر").first().waitFor({ state: "visible" });
+      checks.publicSearch = true;
+      const compareBox = page.getByLabel("مقایسه").first();
+      await compareBox.check();
+      await page.getByRole("link", { name: /مشاهده مقایسه/ }).click();
+      await page.waitForLoadState("networkidle");
+      checks.comparePage = await page.getByText("مقایسه محصولات").count() > 0;
       await page.goto(`${baseUrl}/products/${encodeURIComponent(slug)}`, { waitUntil: "networkidle" });
       checks.productPageLoaded = await page.getByText("محصول آزمون مرورگر").count() > 0;
       await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-product.png`), fullPage: true });
@@ -126,5 +149,5 @@ try {
 
 const report = { baseUrl, apiUrl, adminFlow: Boolean(adminToken), productSlug, results, generatedAt: new Date().toISOString() };
 fs.writeFileSync(path.join(evidenceDir, "browser-run.json"), `${JSON.stringify(report, null, 2)}\n`);
-const failed = results.some(({ checks, consoleErrors, failedRequests }) => checks.rtl !== true || checks.demoUpdateObserved !== true || checks.demoPersisted !== true || checks.adminProductCreated !== true || checks.batchCreated !== true || checks.inventoryMovementRecorded !== true || checks.mediaAttached !== true || checks.productPageLoaded !== true || checks.focusVisibleCandidate !== true || checks.homeOverflow === true || checks.demoOverflow === true || checks.homeAxeViolations > 0 || checks.finalAxeViolations > 0 || consoleErrors.length > 0 || failedRequests.length > 0);
+const failed = results.some(({ checks, consoleErrors, failedRequests }) => checks.rtl !== true || checks.demoUpdateObserved !== true || checks.demoPersisted !== true || checks.adminProductCreated !== true || checks.brandCreated !== true || checks.categoryCreated !== true || checks.batchCreated !== true || checks.inventoryMovementRecorded !== true || checks.mediaAttached !== true || checks.publicSearch !== true || checks.comparePage !== true || checks.productPageLoaded !== true || checks.focusVisibleCandidate !== true || checks.homeOverflow === true || checks.demoOverflow === true || checks.homeAxeViolations > 0 || checks.finalAxeViolations > 0 || consoleErrors.length > 0 || failedRequests.length > 0);
 if (failed) process.exitCode = 1;
