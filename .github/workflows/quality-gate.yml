@@ -64,7 +64,7 @@ jobs:
           (pnpm --filter @purevia/api start > ci-logs/api.log 2>&1 & echo $! > ci-logs/api.pid)
       - name: Start Next.js
         run: |
-          (pnpm --filter @purevia/web start > ci-logs/web.log 2>&1 & echo $! > ci-logs/web.pid)
+          (NODE_OPTIONS="--require=$GITHUB_WORKSPACE/scripts/next-network-shim.cjs" pnpm --filter @purevia/web start > ci-logs/web.log 2>&1 & echo $! > ci-logs/web.pid)
       - name: Wait for services
         run: |
           for i in $(seq 1 60); do
