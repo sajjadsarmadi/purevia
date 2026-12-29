@@ -1,0 +1,15 @@
+{
+  "name": "purevia",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "pnpm --recursive --if-present build",
+    "dev": "pnpm --filter @purevia/api dev & pnpm --filter @purevia/web dev",
+    "lint": "pnpm --recursive --if-present lint",
+    "typecheck": "pnpm --recursive --if-present typecheck",
+    "test": "pnpm --recursive --if-present test",
+    "db:migrate": "pnpm --filter @purevia/api db:migrate",
+    "db:seed": "pnpm --filter @purevia/api db:seed"
+  }
+}

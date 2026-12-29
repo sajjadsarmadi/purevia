@@ -1,0 +1,16 @@
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.local
+apps/api/data/*.sqlite
+apps/api/data/*.sqlite-*
+*.log
+.pnpm-store/
+.node-gyp/
+.home/
+
+*.tsbuildinfo
