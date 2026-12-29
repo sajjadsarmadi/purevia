@@ -81,4 +81,4 @@ This document records findings from a source and executable audit before correct
 
 ## Audit follow-up
 
-QG-AUD-001, QG-AUD-002, QG-AUD-004 and QG-AUD-006 were corrected and rechecked. QG-AUD-005 is an execution-environment blocker, not an application defect; the browser bundle and exact logs are delivered, but the live browser criterion remains BLOCKED. The final gate separates source inspection, executable behavior and independently stored evidence.
+QG-AUD-001, QG-AUD-002, QG-AUD-004 and QG-AUD-006 were corrected and rechecked. QG-AUD-005 was retried after reattaching the cloud environment and remains an execution-environment blocker, not an application defect: localhost was refused, shared workspace addresses were browser-policy blocked, and the Chromium target is missing. The browser bundle and exact logs are delivered, but the live browser criterion remains BLOCKED. The final gate separates source inspection, executable behavior and independently stored evidence.

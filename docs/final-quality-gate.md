@@ -31,7 +31,7 @@
 | Inventory atomicity/no negative stock | verified | transaction, rollback, closed batch and negative checks pass | app/database tests | PASS |
 | Media validation and dependency protection | verified | real PNG, fake MIME/content, malformed Base64 and stored fetch pass | app/security tests | PASS |
 | SEO/robots/sitemap source | verified | build emits robots/sitemap; admin is noindex; sitemap is API-backed | build + source | PASS for implemented checks |
-| Real browser E2E, screenshots, mobile/desktop/accessibility | bundle delivered | no browser session available; no screenshots created | blocker logs | BLOCKED |
+| Real browser E2E, screenshots, mobile/desktop/accessibility | bundle delivered; retry after environment reattach | localhost refused, shared addresses blocked by browser policy, Chromium target missing; no screenshots created | blocker logs | BLOCKED |
 
 ## Counts
 

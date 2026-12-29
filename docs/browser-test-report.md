@@ -20,6 +20,7 @@ The repeatable bundle is `tests/browser/smoke.mjs` and `tests/browser/README.md`
 | BROWSER-04 | CUA cloud tab `http://127.0.0.1:3100/demo` | `ERR_CONNECTION_REFUSED`; isolated browser could not route to the workspace localhost | BLOCKED | CUA attempt and `docs/evidence/quality-gate/live-web.log` |
 | BROWSER-05 | Playwright Chromium install | `/usr/bin/chromium` points to missing `/usr/lib/chromium/chromium`; official download returned HTTP 403 / socket hang up | BLOCKED | `docs/evidence/quality-gate/playwright-install.log` |
 | BROWSER-06 | Mobile/desktop screenshots and keyboard/axe checks | No real browser session was available, so no screenshot or accessibility PASS is claimed | BLOCKED | `docs/evidence/browser/` contains only the blocker log |
+| BROWSER-07 | Retry after reattaching the cloud environment | `http://localhost:3000` was refused; workspace addresses `172.26.55.149` and `172.31.4.206` were blocked by the browser client; direct Playwright launch again failed because the Chromium target is missing | BLOCKED | `docs/evidence/quality-gate/playwright-local-attempt.log` |
 
 ## What is verified without a browser
 
