@@ -131,7 +131,7 @@ try {
       await compareBox.check();
       await page.getByRole("link", { name: /مشاهده مقایسه/ }).click();
       await page.waitForLoadState("networkidle");
-      checks.comparePage = await page.getByText("مقایسه محصولات").count() > 0;
+      checks.comparePage = await page.getByText("محصولات کنار هم").count() > 0;
       await page.goto(`${baseUrl}/products/${encodeURIComponent(slug)}`, { waitUntil: "networkidle" });
       checks.productPageLoaded = await page.getByText("محصول آزمون مرورگر").count() > 0;
       await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-product.png`), fullPage: true });
