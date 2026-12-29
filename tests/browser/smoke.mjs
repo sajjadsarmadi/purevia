@@ -90,7 +90,7 @@ try {
       await movementForm.getByPlaceholder("دلیل گردش").fill("خروج آزمون مرورگر");
       await movementForm.getByRole("button", { name: "ثبت گردش موجودی" }).click();
       await page.getByText("گردش موجودی ثبت شد.").waitFor({ state: "visible" });
-      await page.getByRole("heading", { name: "رسانه" }).waitFor({ state: "visible" });
+      await page.getByRole("heading", { name: "رسانه", exact: true }).waitFor({ state: "visible" });
       await page.locator("input[type=file]").setInputFiles(path.resolve("tests/fixtures/pixel.png"));
       await page.getByRole("button", { name: "بارگذاری تصویر" }).click();
       await page.getByText(/شناسه رسانه:/).waitFor({ state: "visible" });
