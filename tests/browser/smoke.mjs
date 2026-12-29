@@ -21,7 +21,8 @@ const results = [];
 let productSlug = "";
 try {
   for (const viewport of viewports) {
-    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    const page = await context.newPage();
     const consoleErrors = [];
     const failedRequests = [];
     page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
@@ -78,7 +79,7 @@ try {
     const axeFinal = await new AxeBuilder({ page }).analyze();
     checks.finalAxeViolations = axeFinal.violations.length;
     results.push({ viewport: viewport.name, checks, before, after, consoleErrors, failedRequests });
-    await page.close();
+    await context.close();
   }
 } finally { await browser.close(); }
 
