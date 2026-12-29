@@ -1,10 +1,18 @@
 # Quality Gate 02 — Browser E2E Report
 
-The browser suite is `tests/browser/smoke.mjs`. It uses Playwright 1.52.0 and axe-core Playwright 4.10.2. It covers `/`, `/demo`, `/admin`, product creation through the admin UI when `PUREVIA_ADMIN_TOKEN` is present, product detail, real PNG selection, five viewports, RTL/overflow checks, console/network failures, refresh persistence, screenshots and axe checks.
+- Run: https://github.com/sajjadsarmadi/purevia/actions/runs/52546836741
+- Status: **PASS**
+- Browser: Playwright Chromium 1.66.1 on GitHub-hosted Ubuntu
+- Evidence artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18154188895/zip)
 
-| Run | Environment | Status | Evidence |
-|---|---|---|---|
-| Local cloud workspace | Chromium binary unavailable and browser isolation previously blocked localhost | BLOCKED | prior Quality Gate 01 reports |
-| GitHub-hosted runner | pending first workflow run | NOT RUN | workflow artifact will be linked after execution |
+All five viewports passed:
 
-No screenshot is marked PASS until it is produced by a real Playwright Chromium run.
+| Viewport | RTL | Overflow | `/demo` save + refresh | Admin product | Brand/category | Batch + movement | PNG upload + attach | Search | Compare | Product page | axe | Console/network |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 360×800 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | 0 | 0 |
+| 390×844 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | 0 | 0 |
+| 768×1024 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | 0 | 0 |
+| 1366×900 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | 0 | 0 |
+| 1920×1080 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | 0 | 0 |
+
+The artifact contains real screenshots for catalog, demo, admin shell/admin, and product pages, plus `browser-run.json`. The flow also verified the real PNG upload, media-to-product attachment, inventory entry and inventory exit through the UI.

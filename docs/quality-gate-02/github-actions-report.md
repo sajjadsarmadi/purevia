@@ -1,9 +1,12 @@
 # Quality Gate 02 — GitHub Actions Report
 
 - Repository: https://github.com/sajjadsarmadi/purevia (private)
+- Tested source commit: `bdbf1a1`
 - Workflow: `.github/workflows/quality-gate.yml`
-- Trigger: push to `main`/`master`, pull request, manual dispatch
-- Local source commit before push: pending
-- GitHub Actions run: pending first push
+- Successful run: https://github.com/sajjadsarmadi/purevia/actions/runs/52546836741
+- Run conclusion: **success**
+- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18154188895/zip) (ID `18154188895`, retained)
 
-The workflow installs Node 24 and pnpm 11.25.0, runs migration/seed twice, type/lint/unit/API/database/security/regression tests, builds both apps, installs Playwright Chromium on the hosted runner, starts API and web, waits for health, runs browser E2E and uploads logs/screenshots as an artifact. Required steps fail the job; no `continue-on-error` is used.
+The hosted Ubuntu runner executed checkout, Node 24, pnpm 11.25.0, frozen install, fresh migration, seed twice, TypeScript, ESLint, 17 automated tests, full build, Playwright Chromium installation, API/web startup, health checks, browser E2E and artifact upload. No required step uses `continue-on-error`.
+
+All workflow steps were PASS on run `52546836741`. GitHub reports an informational warning that checkout/setup/upload actions currently target Node 20 internally while being forced by GitHub to run on Node 24; it did not affect the result.
