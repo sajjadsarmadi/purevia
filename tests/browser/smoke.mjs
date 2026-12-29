@@ -136,6 +136,7 @@ async function runScenarioB(page, viewport) {
   await page.getByRole("button", { name: "ذخیره ویرایش" }).click();
   await page.getByText("محصول ویرایش شد.").waitFor({ state: "visible" });
   await page.reload({ waitUntil: "networkidle" });
+  await page.getByPlaceholder("ADMIN_TOKEN").fill(adminToken);
   const editedRow = page.locator(`[data-product-id="${productId}"]`);
   await editedRow.getByRole("button", { name: "ویرایش" }).click();
   await page.getByPlaceholder("نام فارسی").first().waitFor({ state: "visible" });
@@ -165,16 +166,20 @@ async function runScenarioC(page, viewport) {
   await page.waitForURL(/\/compare\?ids=/); await page.waitForLoadState("networkidle");
   await page.getByRole("columnheader", { name: fixture.compareA.nameFa }).waitFor({ state: "visible" });
   await page.getByRole("columnheader", { name: fixture.compareB.nameFa }).waitFor({ state: "visible" });
+  const headers = await page.getByRole("columnheader").allTextContents();
+  const indexA = headers.findIndex((header) => header.includes(fixture.compareA.nameFa));
+  const indexB = headers.findIndex((header) => header.includes(fixture.compareB.nameFa));
+  assert(indexA >= 0 && indexB >= 0 && indexA !== indexB, "comparison headers did not identify two distinct columns");
   const priceRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "قیمت" }) });
   const priceCells = await priceRow.getByRole("cell").allTextContents();
-  assert(priceCells.some((cell) => cell.includes("۱٬۲۰۰") || cell.includes("1,200")), "first comparison price missing or shifted");
-  assert(priceCells.some((cell) => cell.includes("۲٬۴۰۰") || cell.includes("2,400")), "second comparison price missing or shifted");
+  assert((priceCells[indexA] ?? "").includes("۱٬۲۰۰") || (priceCells[indexA] ?? "").includes("1,200"), "first comparison price missing or shifted");
+  assert((priceCells[indexB] ?? "").includes("۲٬۴۰۰") || (priceCells[indexB] ?? "").includes("2,400"), "second comparison price missing or shifted");
   const colorRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "رنگ" }) });
   const colorCells = await colorRow.getByRole("cell").allTextContents();
-  assert(colorCells[0]?.includes("آبی") && colorCells[1]?.includes("قرمز"), `comparison color columns are incorrect: ${JSON.stringify(colorCells)}`);
+  assert((colorCells[indexA] ?? "").includes("آبی") && (colorCells[indexB] ?? "").includes("قرمز"), `comparison color columns are incorrect: ${JSON.stringify(colorCells)}`);
   const scentRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "رایحه" }) });
   const scentCells = await scentRow.getByRole("cell").allTextContents();
-  assert(scentCells[0]?.trim() === "—" && scentCells[1]?.includes("نعنا"), "missing comparison value is not rendered as —");
+  assert((scentCells[indexA] ?? "").trim() === "—" && (scentCells[indexB] ?? "").includes("نعنا"), "missing comparison value is not rendered as —");
   const a11y = await axe(page);
   await page.screenshot({ path: path.join(evidenceDir, `C-${viewport.name}.png`), fullPage: true });
   return { status: "PASS", viewport: viewport.name, expected: "two real products, prices, aligned attributes, missing value", actual: { products: [fixture.compareA.slug, fixture.compareB.slug], priceCells, colorCells, scentCells }, axe: a11y };
@@ -182,6 +187,7 @@ async function runScenarioC(page, viewport) {
 function readPid() { const file = path.join(repoRoot, "ci-logs/api.pid"); return fs.existsSync(file) ? Number(fs.readFileSync(file, "utf8").trim()) : null; }
 function terminatePid(pid) {
   if (!pid || Number.isNaN(pid)) return;
+  try { execFileSync("pkill", ["-TERM", "-f", "apps/api/dist/src/server.js"]); } catch { /* no matching API process is also acceptable */ }
   try { execFileSync("pkill", ["-TERM", "-P", String(pid)]); } catch { /* no child process is also acceptable */ }
   try { process.kill(pid, "SIGTERM"); } catch { /* already stopped */ }
 }
