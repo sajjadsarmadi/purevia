@@ -1,0 +1,24 @@
+Tue Dec 29 10:30:58 UTC 2026
+v24.24.0
+11.25.0
+## master
+ M README.md
+ M apps/api/package.json
+ M apps/api/src/db/client.ts
+ M apps/api/src/db/seed.ts
+ M apps/api/src/routes/admin.ts
+ M apps/api/src/routes/media.ts
+ M apps/api/test/app.test.ts
+ M package.json
+?? apps/api/data/
+?? apps/api/src/media-validation.ts
+?? apps/api/test/database.test.ts
+?? apps/api/test/regression.test.ts
+?? apps/api/test/security.test.ts
+?? apps/api/vitest.config.ts
+?? docs/evidence/
+?? docs/quality-gate-audit.md
+?? tests/
+9d4e8ac docs: finalize stage acceptance status
+ef4a978 feat: implement Purevia stage 1.2 catalog and inventory core
+a7a6ea9 chore: make local setup and schema boundary reproducible

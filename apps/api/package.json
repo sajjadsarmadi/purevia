@@ -10,6 +10,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test --max-warnings 0",
     "test": "vitest run",
+    "test:database": "vitest run test/database.test.ts",
+    "test:security": "vitest run test/security.test.ts",
+    "test:regression": "vitest run test/regression.test.ts",
+    "test:api": "vitest run test/app.test.ts",
     "db:migrate": "pnpm build && node dist/src/db/migrate.js",
     "db:seed": "pnpm build && node dist/src/db/seed.js"
   },

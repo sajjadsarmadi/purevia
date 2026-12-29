@@ -112,6 +112,11 @@ describe("Purevia API", () => {
     const outbound = await app.inject({ method: "POST", url: "/api/v1/admin/inventory/movements", headers: { "x-purevia-token": "test-token" }, payload: { batchId, deltaQuantity: -2, reason: "sale" } });
     expect(outbound.statusCode).toBe(200);
     expect(outbound.json().data.quantity).toBe(1);
+    const closed = await app.inject({ method: "POST", url: "/api/v1/admin/inventory/batches", headers: { "x-purevia-token": "test-token" }, payload: { productId: "product-test", batchNo: "LOT-CLOSED", quantity: 1, purchasePriceMinor: 50, receivedAt: "2026-12-29T00:00:00.000Z", status: "closed" } });
+    const closedMovement = await app.inject({ method: "POST", url: "/api/v1/admin/inventory/movements", headers: { "x-purevia-token": "test-token" }, payload: { batchId: closed.json().data.id, deltaQuantity: -1, reason: "invalid" } });
+    expect(closedMovement.statusCode).toBe(409);
+    const badExpiry = await app.inject({ method: "POST", url: "/api/v1/admin/inventory/batches", headers: { "x-purevia-token": "test-token" }, payload: { productId: "product-test", batchNo: "LOT-BAD-DATE", quantity: 1, purchasePriceMinor: 50, receivedAt: "2026-12-29T00:00:00.000Z", expiresAt: "2026-12-28T00:00:00.000Z" } });
+    expect(badExpiry.statusCode).toBe(400);
     await app.close(); sqlite.close();
   });
 
@@ -130,7 +135,7 @@ describe("Purevia API", () => {
     const app = await buildApp(db);
     const invalid = await app.inject({ method: "POST", url: "/api/v1/admin/media", headers: { "x-purevia-token": "test-token" }, payload: { filename: "x.txt", mimeType: "text/plain", dataBase64: "dGVzdC10ZXN0LXRlc3Q=" } });
     expect(invalid.statusCode).toBe(400);
-    const uploaded = await app.inject({ method: "POST", url: "/api/v1/admin/media", headers: { "x-purevia-token": "test-token" }, payload: { filename: "pixel.png", mimeType: "image/png", dataBase64: "dGVzdC1pbWFnZS1ieXRlcw==", altText: "تصویر تست" } });
+    const uploaded = await app.inject({ method: "POST", url: "/api/v1/admin/media", headers: { "x-purevia-token": "test-token" }, payload: { filename: "pixel.png", mimeType: "image/png", dataBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", altText: "تصویر تست" } });
     expect(uploaded.statusCode).toBe(201);
     const mediaId = uploaded.json().data.id as string;
     const fetched = await app.inject({ method: "GET", url: `/api/v1/media/${mediaId}` });

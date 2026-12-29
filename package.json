@@ -17,6 +17,7 @@
     "test": "pnpm --recursive --if-present test",
     "db:migrate": "pnpm --filter @purevia/api db:migrate",
     "db:seed": "pnpm --filter @purevia/api db:seed",
-    "setup:local": "pnpm db:migrate && pnpm db:seed"
+    "setup:local": "pnpm db:migrate && pnpm db:seed",
+    "test:browser": "node tests/browser/smoke.mjs"
   }
 }

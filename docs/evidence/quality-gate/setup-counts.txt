@@ -1,0 +1,8 @@
+brands 1
+categories 1
+products 1
+users 1
+roles 3
+permissions 6
+api_tokens 1
+foreign_key_check []

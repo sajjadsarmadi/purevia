@@ -1,6 +1,6 @@
 # Purevia
 
-Purevia is a Persian RTL commerce foundation. This repository contains the stage 1.1 technical slice: a Next.js web app, an independent Fastify API, and a local SQLite database accessed only from the backend.
+Purevia is a Persian RTL commerce foundation. This repository contains the stage 1.1 foundation and the stage 1.2 catalog/inventory core: a Next.js web app, an independent Fastify API, and a local SQLite database accessed only from the backend.
 
 ## Stack
 
@@ -43,6 +43,15 @@ pnpm test
 pnpm build
 ```
 
+Category-specific API checks are also available:
+
+```bash
+pnpm --filter @purevia/api test:api
+pnpm --filter @purevia/api test:database
+pnpm --filter @purevia/api test:security
+pnpm --filter @purevia/api test:regression
+```
+
 For a clean verification run, use `pnpm install --frozen-lockfile` first. The lockfile has optional peer auto-installation disabled because this project uses Node 24's built-in `node:sqlite`; an unused native `better-sqlite3` package is not installed.
 
 The API is available at <http://localhost:4000>.
@@ -75,6 +84,10 @@ The source of truth for the demo table's names and nullability is `apps/api/src/
 
 ## Stage 1.2 local admin
 
-Copy `.env.example` to `.env` and set a non-empty local `ADMIN_TOKEN`. The API stores only a SHA-256 hash of that token and checks permissions in the backend. Send it as `x-purevia-token` for admin API calls. The seeded local role is `super_admin`; the permission table already separates catalog, inventory, cost, and media access for later role assignment.
+Copy `.env.example` to `.env` and set a long, random local `ADMIN_TOKEN` (do not commit `.env`). The API stores only a SHA-256 hash of that token and checks permissions in the backend. Send it as `x-purevia-token` for admin API calls. Running `pnpm db:seed` with a new token rotates the local token hash and invalidates the previous one. The token is development-only, is never placed in a URL, and must not be logged or shared. The seeded local role is `super_admin`; the permission table separates catalog, inventory, cost, and media access for later role assignment.
 
-Stage 1.2 uses synthetic catalog content only. The seeded Forever brand and sample product are explicitly marked as test data; no real product claims, images, prices, or health claims are present.
+Stage 1.2 uses synthetic catalog content only. The seeded Forever brand, category and sample product are unpublished so they cannot be indexed or presented as real goods; no real product claims, images, prices, or health claims are present. Test fixtures may create published records inside isolated test databases.
+
+## Browser checks
+
+The repository includes the browser acceptance plan and a repeatable smoke-test entry point under `tests/browser/`. A real Chromium installation and a Playwright-compatible runner are prerequisites. If the current execution environment has no browser binary or cannot route to the service, the report must say `BLOCKED`; curl, source inspection and CSS inspection are not browser PASS substitutes.
