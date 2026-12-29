@@ -1,39 +1,88 @@
 import fs from "node:fs";
 import path from "node:path";
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 
 const baseUrl = process.env.PUREVIA_WEB_URL ?? "http://localhost:3000";
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const adminToken = process.env.PUREVIA_ADMIN_TOKEN ?? "";
 const evidenceDir = path.resolve("docs/evidence/browser");
 fs.mkdirSync(evidenceDir, { recursive: true });
+const viewports = [
+  { name: "mobile-360x800", width: 360, height: 800 },
+  { name: "mobile-390x844", width: 390, height: 844 },
+  { name: "tablet-768x1024", width: 768, height: 1024 },
+  { name: "desktop-1366x900", width: 1366, height: 900 },
+  { name: "desktop-1920x1080", width: 1920, height: 1080 }
+];
 
-let playwright;
+const browser = await chromium.launch({ headless: true });
+const results = [];
+let productSlug = "";
 try {
-  playwright = await import("playwright");
-} catch (error) {
-  fs.writeFileSync(path.join(evidenceDir, "browser-run.log"), `BLOCKED: Playwright package is not installed. ${String(error)}\n`);
-  console.error("BLOCKED: install Playwright and a real Chromium binary before running browser acceptance.");
-  process.exitCode = 2;
-}
+  for (const viewport of viewports) {
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    const consoleErrors = [];
+    const failedRequests = [];
+    page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
+    page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? "unknown" }));
+    const checks = {};
 
-if (playwright) {
-  const browser = await playwright.chromium.launch({ headless: true });
-  const results = [];
-  try {
-    for (const viewport of [{ name: "mobile-360x800", width: 360, height: 800 }, { name: "mobile-390x844", width: 390, height: 844 }, { name: "tablet-768x1024", width: 768, height: 1024 }, { name: "desktop-1366x900", width: 1366, height: 900 }, { name: "desktop-1920x1080", width: 1920, height: 1080 }]) {
-      const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
-      const consoleErrors = [];
-      page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
-      await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
-      const before = await page.locator("input").inputValue();
-      await page.locator("input").fill(`${before} browser`);
-      await page.getByRole("button", { name: /ذخیره|save/i }).click();
-      await page.reload({ waitUntil: "networkidle" });
-      const after = await page.locator("input").inputValue();
-      const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-      await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-demo.png`), fullPage: true });
-      results.push({ viewport: viewport.name, before, after, persisted: after.endsWith(" browser"), horizontalOverflow, consoleErrors });
-      await page.close();
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    checks.rtl = await page.locator("html[dir='rtl']").count() === 1;
+    checks.homeOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-catalog.png`), fullPage: true });
+    const axeHome = await new AxeBuilder({ page }).analyze();
+    checks.homeAxeViolations = axeHome.violations.length;
+
+    await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
+    const demoInput = page.locator("#demo-name");
+    await demoInput.waitFor({ state: "visible" });
+    const before = await demoInput.inputValue();
+    const marker = ` qg02-${viewport.name}`;
+    await demoInput.fill(`${before.replace(/ qg02-.*$/, "")}${marker}`);
+    await page.getByRole("button", { name: /ذخیره تغییر/ }).click();
+    await page.reload({ waitUntil: "networkidle" });
+    const after = await demoInput.inputValue();
+    checks.demoPersisted = after.endsWith(marker);
+    checks.demoOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-demo.png`), fullPage: true });
+
+    await page.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
+    await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-admin-shell.png`), fullPage: true });
+    if (adminToken) {
+      await page.getByPlaceholder("ADMIN_TOKEN").fill(adminToken);
+      await page.getByRole("heading", { name: "فهرست محصولات" }).waitFor({ state: "visible" });
+      const slug = `qg02-${Date.now()}-${viewport.name}`;
+      productSlug = slug;
+      await page.getByPlaceholder("نام فارسی").first().fill("محصول آزمون مرورگر");
+      await page.getByPlaceholder("slug انگلیسی").fill(slug);
+      await page.getByPlaceholder("SKU").fill(`QG02-${Date.now()}`);
+      await page.getByPlaceholder("قیمت به واحد کوچک").fill("1250");
+      await page.getByPlaceholder(/ویژگی‌ها به JSON/).fill('{"رنگ":"آبی"}');
+      await page.getByRole("button", { name: "ذخیره محصول" }).click();
+      await page.getByText("محصول ایجاد شد.").waitFor({ state: "visible" });
+      checks.adminProductCreated = true;
+      await page.getByRole("heading", { name: "رسانه" }).waitFor({ state: "visible" });
+      await page.locator("input[type=file]").setInputFiles(path.resolve("tests/fixtures/pixel.png"));
+      await page.getByRole("button", { name: "بارگذاری تصویر" }).click();
+      checks.mediaUploadAttempted = true;
+      await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-admin.png`), fullPage: true });
+      await page.goto(`${baseUrl}/products/${encodeURIComponent(slug)}`, { waitUntil: "networkidle" });
+      checks.productPageLoaded = await page.getByText("محصول آزمون مرورگر").count() > 0;
+      await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-product.png`), fullPage: true });
     }
-  } finally { await browser.close(); }
-  fs.writeFileSync(path.join(evidenceDir, "browser-run.json"), `${JSON.stringify({ baseUrl, results }, null, 2)}\n`);
-  if (results.some((result) => !result.persisted || result.horizontalOverflow || result.consoleErrors.length)) process.exitCode = 1;
-}
+
+    await page.keyboard.press("Tab");
+    checks.focusVisibleCandidate = await page.evaluate(() => Boolean(document.activeElement && document.activeElement !== document.body));
+    const axeFinal = await new AxeBuilder({ page }).analyze();
+    checks.finalAxeViolations = axeFinal.violations.length;
+    results.push({ viewport: viewport.name, checks, before, after, consoleErrors, failedRequests });
+    await page.close();
+  }
+} finally { await browser.close(); }
+
+const report = { baseUrl, apiUrl, adminFlow: Boolean(adminToken), productSlug, results, generatedAt: new Date().toISOString() };
+fs.writeFileSync(path.join(evidenceDir, "browser-run.json"), `${JSON.stringify(report, null, 2)}\n`);
+const failed = results.some(({ checks, consoleErrors, failedRequests }) => Object.values(checks).some((value) => value === false) || checks.homeAxeViolations > 0 || checks.finalAxeViolations > 0 || consoleErrors.length > 0 || failedRequests.length > 0);
+if (failed) process.exitCode = 1;

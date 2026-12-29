@@ -1,0 +1,93 @@
+name: Purevia Quality Gate 02
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ./data/ci.sqlite
+      ADMIN_TOKEN: quality-gate-ci-token-2026
+      API_HOST: 127.0.0.1
+      API_PORT: 4000
+      CORS_ORIGIN: http://127.0.0.1:3000
+      MEDIA_ROOT: ./data/ci-uploads
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:4000
+      PUREVIA_WEB_URL: http://127.0.0.1:3000
+      PUREVIA_ADMIN_TOKEN: quality-gate-ci-token-2026
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Enable pnpm 11.25.0
+        run: corepack enable && corepack prepare pnpm@11.25.0 --activate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Fresh migration
+        run: pnpm db:migrate
+      - name: Seed (first run)
+        run: pnpm db:seed
+      - name: Seed (idempotency run)
+        run: pnpm db:seed
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: ESLint
+        run: pnpm lint
+      - name: API tests
+        run: pnpm --filter @purevia/api test:api
+      - name: Database tests
+        run: pnpm --filter @purevia/api test:database
+      - name: Security tests
+        run: pnpm --filter @purevia/api test:security
+      - name: Regression tests
+        run: pnpm --filter @purevia/api test:regression
+      - name: Full automated tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start Fastify API
+        run: |
+          mkdir -p ci-logs
+          (pnpm --filter @purevia/api start > ci-logs/api.log 2>&1 & echo $! > ci-logs/api.pid)
+      - name: Start Next.js
+        run: |
+          (pnpm --filter @purevia/web start > ci-logs/web.log 2>&1 & echo $! > ci-logs/web.pid)
+      - name: Wait for services
+        run: |
+          for i in $(seq 1 60); do
+            curl --fail --silent http://127.0.0.1:4000/health >/dev/null && curl --fail --silent http://127.0.0.1:3000/demo >/dev/null && exit 0
+            sleep 1
+          done
+          cat ci-logs/api.log || true
+          cat ci-logs/web.log || true
+          exit 1
+      - name: Browser E2E and screenshots
+        run: pnpm test:browser
+      - name: Upload quality-gate artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: purevia-quality-gate-02
+          path: |
+            docs/evidence/browser
+            ci-logs
+          if-no-files-found: warn
+      - name: Stop services
+        if: always()
+        run: |
+          kill $(cat ci-logs/api.pid 2>/dev/null) 2>/dev/null || true
+          kill $(cat ci-logs/web.pid 2>/dev/null) 2>/dev/null || true
