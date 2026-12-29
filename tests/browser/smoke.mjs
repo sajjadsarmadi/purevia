@@ -97,5 +97,5 @@ try {
 
 const report = { baseUrl, apiUrl, adminFlow: Boolean(adminToken), productSlug, results, generatedAt: new Date().toISOString() };
 fs.writeFileSync(path.join(evidenceDir, "browser-run.json"), `${JSON.stringify(report, null, 2)}\n`);
-const failed = results.some(({ checks, consoleErrors, failedRequests }) => Object.values(checks).some((value) => value === false) || checks.homeAxeViolations > 0 || checks.finalAxeViolations > 0 || consoleErrors.length > 0 || failedRequests.length > 0);
+const failed = results.some(({ checks, consoleErrors, failedRequests }) => checks.rtl !== true || checks.demoUpdateObserved !== true || checks.demoPersisted !== true || checks.adminProductCreated !== true || checks.productPageLoaded !== true || checks.focusVisibleCandidate !== true || checks.homeOverflow === true || checks.demoOverflow === true || checks.homeAxeViolations > 0 || checks.finalAxeViolations > 0 || consoleErrors.length > 0 || failedRequests.length > 0);
 if (failed) process.exitCode = 1;
