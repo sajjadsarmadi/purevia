@@ -20,8 +20,8 @@ The stylesheet includes a `prefers-reduced-motion` override. The current reposit
 
 `apps/web/src/components/ui.tsx` provides `Button`, `Input`, `Select`, `Check`, `Badge`, `Price`, `Breadcrumbs`, `EmptyState`, `Alert`, and `SectionHeader`. These primitives expose labels, invalid/help text, semantic roles, and visible focus styles.
 
-The catalog and product-card flows now consume the primitives without changing API calls or product data. The gallery is available at `/design-system` and is marked `noindex`.
+The catalog, product-card, product-detail, compare, and demo flows now consume the primitives without changing API calls or product data. The gallery is available at `/design-system` and is marked `noindex`.
 
 ## Validation plan
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm build`, and the existing Quality Gate browser suite. Review `/design-system`, `/`, `/compare`, `/admin`, and `/demo` at 360×800, 390×844, 768×1024, 1366×900, and 1920×1080. The Quality Gate suite remains the source of truth for regression behavior.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm build`, and the existing Quality Gate browser suite. Review `/design-system`, `/`, `/products/[slug]`, `/compare`, `/admin`, and `/demo` at 360×800, 390×844, 768×1024, 1366×900, and 1920×1080. The Quality Gate suite remains the source of truth for regression behavior. A local Chromium binary was unavailable in this cloud workspace; CI is the required source for real-browser evidence.

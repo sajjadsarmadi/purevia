@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { DemoItem, getDemo, updateDemo } from "../lib/api";
+import { Alert, Button, Input } from "./ui";
 
 export function DemoPanel() {
   const [item, setItem] = useState<DemoItem | null>(null);
@@ -42,7 +43,7 @@ export function DemoPanel() {
   }
 
   if (status === "loading") return <p className="notice" role="status">در حال دریافت داده از سرویس...</p>;
-  if (status === "error") return <div className="notice error" role="alert"><p>{error}</p><button type="button" onClick={() => void load()}>تلاش مجدد</button></div>;
+  if (status === "error") return <div className="notice error" role="alert"><Alert title="ارتباط با سرویس برقرار نشد">{error}</Alert><Button type="button" onClick={() => void load()}>تلاش مجدد</Button></div>;
   if (!item) return null;
 
   return (
@@ -51,10 +52,9 @@ export function DemoPanel() {
       <h2 id="demo-title">{item.description}</h2>
       <p className="muted">این مقدار از SQLite خوانده شده و از مسیر API قابل تغییر است.</p>
       <form onSubmit={submit}>
-        <label htmlFor="demo-name">نام رکورد</label>
         <div className="form-row">
-          <input id="demo-name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={120} required />
-          <button data-testid="demo-save" type="submit" disabled={status === "saving"}>{status === "saving" ? "در حال ذخیره..." : "ذخیره تغییر"}</button>
+          <Input label="نام رکورد" id="demo-name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={120} required />
+          <Button data-testid="demo-save" type="submit" disabled={status === "saving"}>{status === "saving" ? "در حال ذخیره..." : "ذخیره تغییر"}</Button>
         </div>
       </form>
       <p className="updated">آخرین تغییر: {new Date(item.updatedAt).toLocaleString("fa-IR")}</p>
