@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { CompareView } from "../../components/compare-view";
+export const metadata = { title: "Purevia | مقایسه محصولات", robots: { index: false, follow: false } };
+export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string }> }) { const params = await searchParams; const slugs = params.ids?.split(",").filter(Boolean) ?? []; return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">P</span><span>PUREVIA</span></Link><Link href="/">کاتالوگ</Link></header><section className="page-heading"><span className="eyebrow">مقایسه ساختاریافته</span><h1>محصولات کنار هم</h1><p>فقط ویژگی‌هایی که از داده ساختاریافته محصولات موجود است نمایش داده می‌شود.</p></section><CompareView slugs={slugs} /></main>; }

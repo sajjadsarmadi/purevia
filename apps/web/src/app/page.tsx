@@ -1,15 +1,6 @@
-import { DemoPanel } from "../components/demo-panel";
+import Link from "next/link";
+import { CatalogView } from "../components/catalog-view";
 
 export default function HomePage() {
-  return (
-    <main className="shell">
-      <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">P</span><span>PUREVIA</span></div><span className="stage-pill">مرحله ۱.۱</span></header>
-      <section className="hero" aria-labelledby="page-title">
-        <div className="hero-copy"><span className="eyebrow">زیرساختی برای انتخاب بهتر</span><h1 id="page-title">شروع آرام و دقیق<br /><span>پیوریوا</span></h1><p>این پوسته فنی، مسیر واقعی صفحه فارسی تا سرویس مستقل و دیتابیس محلی را نشان می‌دهد.</p></div>
-        <div className="hero-orb" aria-hidden="true"><span>PV</span></div>
-      </section>
-      <DemoPanel />
-      <footer><span>داده‌ها آزمایشی هستند.</span><span>Next.js ← Fastify ← SQLite</span></footer>
-    </main>
-  );
+  return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">P</span><span>PUREVIA</span></Link><nav><Link href="/">کاتالوگ</Link><Link href="/demo">آزمون زنجیره</Link><Link href="/admin">مدیریت</Link></nav></header><section className="hero hero-catalog"><div className="hero-copy"><span className="eyebrow">فروشگاه اختصاصی، داده‌محور و قابل توسعه</span><h1 id="page-title">انتخاب بهتر،<br /><span>با اطلاعات روشن</span></h1><p>کاتالوگ آزمایشی Purevia با مسیر واقعی Next.js ← Fastify ← SQLite. اطلاعات آزمایشی با برچسب روشن نمایش داده می‌شوند.</p></div><div className="hero-orb" aria-hidden="true"><span>PV</span></div></section><CatalogView /><footer><span>Purevia · داده‌های آزمایشی مرحله ۱.۲</span><span>RTL · Fastify · SQLite</span></footer></main>;
 }

@@ -50,6 +50,11 @@ The API is available at <http://localhost:4000>.
 - `GET /health`
 - `GET /api/v1/demo`
 - `PATCH /api/v1/demo/:id` with `{ "name": "..." }`
+- `GET /api/v1/products`, `/brands`, `/categories` for the public catalog
+- `GET /api/v1/products/:slug` for product detail
+- `POST/PATCH /api/v1/admin/products` for authorized product management
+- `POST /api/v1/admin/inventory/batches` and `/inventory/movements` for series inventory
+- `POST/DELETE /api/v1/admin/media` for local image storage
 
 The health response intentionally does not expose database details or secrets. API access to SQLite is confined to `apps/api`.
 
@@ -67,3 +72,9 @@ The source of truth for the demo table's names and nullability is `apps/api/src/
 - If the demo database needs to be reset, stop the API and remove `apps/api/data/purevia.sqlite*`, then run `pnpm setup:local` again.
 - `pnpm --filter @purevia/api start` is a production start command and expects `pnpm build` to have run first.
 - The cloud verification sandbox can deny Node's network-interface probe (`uv_interface_addresses`), which prevents `next start` from listening there. That is an environment limitation, not an application build failure; browser verification should be run on a normal local machine.
+
+## Stage 1.2 local admin
+
+Copy `.env.example` to `.env` and set a non-empty local `ADMIN_TOKEN`. The API stores only a SHA-256 hash of that token and checks permissions in the backend. Send it as `x-purevia-token` for admin API calls. The seeded local role is `super_admin`; the permission table already separates catalog, inventory, cost, and media access for later role assignment.
+
+Stage 1.2 uses synthetic catalog content only. The seeded Forever brand and sample product are explicitly marked as test data; no real product claims, images, prices, or health claims are present.
