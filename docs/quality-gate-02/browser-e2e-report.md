@@ -3,7 +3,7 @@
 - Run: https://github.com/sajjadsarmadi/purevia/actions/runs/52554454150
 - Status: **PASS**
 - Browser: Playwright Chromium 1.66.1 on GitHub-hosted Ubuntu
-- Evidence artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18159595464/zip)
+- Evidence artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18158813446/zip)
 
 All five viewports passed:
 

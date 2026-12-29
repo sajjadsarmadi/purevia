@@ -3,7 +3,7 @@
 - Repository: https://github.com/sajjadsarmadi/purevia (private)
 - Tested source commit: `c4f2d22`
 - Successful GitHub Actions run: https://github.com/sajjadsarmadi/purevia/actions/runs/52554454150
-- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18159595464/zip)
+- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18158813446/zip)
 - Automated tests: **17 PASS, 0 FAIL**
 - Browser viewport rows: **5 PASS, 0 FAIL, 0 BLOCKED**
 - Browser console/network: **0 errors / 0 failed requests**

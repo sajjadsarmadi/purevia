@@ -20,7 +20,7 @@ The project is not a static-only site: it requires Next.js, an independent Fasti
 
 - Repository: `https://github.com/sajjadsarmadi/purevia`
 - CI and browser evidence: GitHub Actions run `52554454150`
-- Artifact: `https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18159595464/zip`
+- Artifact: `https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18158813446/zip`
 - Local execution remains documented in `README.md`.
 - `sarmadiweb.ir` is intentionally untouched.
 

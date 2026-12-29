@@ -3,7 +3,7 @@
 **PASS on GitHub-hosted Chromium.**
 
 Run: https://github.com/sajjadsarmadi/purevia/actions/runs/52554454150
-Artifact: [screenshots and logs](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18159595464/zip)
+Artifact: [screenshots and logs](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18158813446/zip)
 
 The screenshots are also committed under `docs/evidence/browser/` in the final source package.
 

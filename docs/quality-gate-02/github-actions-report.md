@@ -5,7 +5,7 @@
 - Workflow: `.github/workflows/quality-gate.yml`
 - Successful run: https://github.com/sajjadsarmadi/purevia/actions/runs/52554454150
 - Run conclusion: **success**
-- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18159595464/zip) (ID `18159595464`, retained)
+- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18158813446/zip) (ID `18158813446`, retained)
 
 The hosted Ubuntu runner executed checkout, Node 24, pnpm 11.25.0, frozen install, fresh migration, seed twice, TypeScript, ESLint, 17 automated tests, full build, Playwright Chromium installation, API/web startup, health checks, browser E2E and artifact upload. No required step uses `continue-on-error`.
 
