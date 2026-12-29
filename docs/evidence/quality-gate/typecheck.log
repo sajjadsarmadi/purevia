@@ -1,0 +1,6 @@
+$ pnpm --recursive --if-present typecheck
+Scope: 2 of 3 workspace projects
+apps/api typecheck$ tsc -p tsconfig.json --noEmit
+apps/web typecheck$ tsc -p tsconfig.json --noEmit
+apps/web typecheck: Done
+apps/api typecheck: Done

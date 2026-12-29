@@ -1,0 +1,2 @@
+BLOCKED: Playwright package is not installed. Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright' imported from /workspace/scratch/31b24e2fee63/purevia/tests/browser/smoke.mjs
+Did you mean to import "playwright/index.js"?

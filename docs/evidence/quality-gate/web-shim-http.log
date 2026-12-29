@@ -1,0 +1,33 @@
+web-root-shim
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+ETag: "172gtrhumw8704"
+Content-Type: text/html; charset=utf-8
+Content-Length: 9797
+Date: Tue, 29 Dec 2026 10:31:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+web-demo-shim
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+ETag: "348q3tfeho5vn"
+Content-Type: text/html; charset=utf-8
+Content-Length: 8009
+Date: Tue, 29 Dec 2026 10:31:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

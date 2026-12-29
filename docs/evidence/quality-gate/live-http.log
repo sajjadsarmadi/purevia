@@ -1,0 +1,47 @@
+health
+HTTP/1.1 200 OK
+access-control-allow-origin: http://localhost:3000
+content-type: application/json; charset=utf-8
+content-length: 57
+Date: Tue, 29 Dec 2026 10:32:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{"status":"ok","service":"purevia-api","version":"0.1.0"}
+web-demo
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+ETag: "348q3tfeho5vn"
+Content-Type: text/html; charset=utf-8
+Content-Length: 8009
+Date: Tue, 29 Dec 2026 10:32:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html><!--81YACBi96YWi_XA3NECqW--><html lang="fa" dir="rtl"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/css/61b922a330766ee2.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/webpack-6f01d1ba13471ecc.js"/><script src="/_next/static/chunks/86c60d10-9c3fd2d004112f6a.js" async=""></script><script src="/_next/static/chunks/268-a4a5cf8ecea2932f.js" async=""></script><script src="/_next/static/chunks/main-app-e6730135f2eec64e.js" async=""></script><script src="/_next/static/chunks/966-24191e8010420d85.js" async=""></script><script src="/_next/static/chunks/app/demo/page-faae833b7405a43b.js" async=""></script><title>Purevia | آزمون زنجیره داده</title><meta name="description" content="کاتالوگ فارسی و قابل توسعه Purevia"/><meta name="robots" content="noindex, nofollow"/><meta property="og:title" content="Purevia | کاتالوگ اختصاصی"/><meta property="og:description" content="کاتالوگ فارسی و قابل توسعه Purevia"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Purevia | کاتالوگ اختصاصی"/><meta name="twitter:description" content="کاتالوگ فارسی و قابل توسعه Purevia"/><script src="/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><main class="shell"><header class="topbar"><a class="brand" href="/"><span class="brand-mark">P</span><span>PUREVIA</span></a><a href="/">بازگشت به کاتالوگ</a></header><section class="page-heading"><span class="eyebrow">آزمون مرحله ۱.۱</span><h1>زنجیره واقعی داده</h1><p>این صفحه قابلیت قبلی را حفظ می‌کند: Next.js ← Fastify ← SQLite.</p></section><p class="notice" role="status">در حال دریافت داده از سرویس...</p></main><!--$--><!--/$--><script src="/_next/static/chunks/webpack-6f01d1ba13471ecc.js" id="_R_" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:I[2863,[],\"\"]\n3:I[8035,[],\"\"]\n4:I[966,[\"966\",\"static/chunks/966-24191e8010420d85.js\",\"436\",\"static/chunks/app/demo/page-faae833b7405a43b.js\"],\"\"]\n5:I[6135,[\"966\",\"static/chunks/966-24191e8010420d85.js\",\"436\",\"static/chunks/app/demo/page-faae833b7405a43b.js\"],\"DemoPanel\"]\n6:I[6950,[],\"OutletBoundary\"]\n8:I[9387,[],\"AsyncMetadataOutlet\"]\na:I[6950,[],\"ViewportBoundary\"]\nc:I[6950,[],\"MetadataBoundary\"]\nd:\"$Sreact.suspense\"\nf:I[6501,[],\"\"]\n:HL[\"/_next/static/css/61b922a330766ee2.css\",\"style\"]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"b\":\"81YACBi96YWi-XA3NECqW\",\"p\":\"\",\"c\":[\"\",\"demo\"],\"i\":false,\"f\":[[[\"\",{\"children\":[\"demo\",{\"children\":[\"__PAGE__\",{}]}]},\"$undefined\",\"$undefined\",true],[\"\",[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/css/61b922a330766ee2.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"fa\",\"dir\":\"rtl\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L2\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L3\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],{\"children\":[\"demo\",[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L2\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L3\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],{\"children\":[\"__PAGE__\",[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"main\",null,{\"className\":\"shell\",\"children\":[[\"$\",\"header\",null,{\"className\":\"topbar\",\"children\":[[\"$\",\"$L4\",null,{\"className\":\"brand\",\"href\":\"/\",\"children\":[[\"$\",\"span\",null,{\"className\":\"brand-mark\",\"children\":\"P\"}],[\"$\",\"span\",null,{\"children\":\"PUREVIA\"}]]}],[\"$\",\"$L4\",null,{\"href\":\"/\",\"children\":\"بازگشت به کاتالوگ\"}]]}],[\"$\",\"section\",null,{\"className\":\"page-heading\",\"children\":[[\"$\",\"span\",null,{\"className\":\"eyebrow\",\"children\":\"آزمون مرحله ۱.۱\"}],[\"$\",\"h1\",null,{\"children\":\"زنجیره واقعی داده\"}],[\"$\",\"p\",null,{\"children\":\"این صفحه قابلیت قبلی را حفظ می‌کند: Next.js ← Fastify ← SQLite.\"}]]}],[\"$\",\"$L5\",null,{}]]}],null,[\"$\",\"$L6\",null,{\"children\":[\"$L7\",[\"$\",\"$L8\",null,{\"promise\":\"$@9\"}]]}]]}],{},null,false]},null,false]},null,false],[\"$\",\"$1\",\"h\",{\"children\":[null,[[\"$\",\"$La\",null,{\"children\":\"$Lb\"}],null],[\"$\",\"$Lc\",null,{\"children\":[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$d\",null,{\"fallback\":null,\"children\":\"$Le\"}]}]}]]}],false]],\"m\":\"$undefined\",\"G\":[\"$f\",[]],\"s\":false,\"S\":true}\n"])</script><script>self.__next_f.push([1,"b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n7:null\n"])</script><script>self.__next_f.push([1,"9:{\"metadata\":[[\"$\",\"title\",\"0\",{\"children\":\"Purevia | آزمون زنجیره داده\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"کاتالوگ فارسی و قابل توسعه Purevia\"}],[\"$\",\"meta\",\"2\",{\"name\":\"robots\",\"content\":\"noindex, nofollow\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Purevia | کاتالوگ اختصاصی\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"کاتالوگ فارسی و قابل توسعه Purevia\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Purevia | کاتالوگ اختصاصی\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"کاتالوگ فارسی و قابل توسعه Purevia\"}]],\"error\":null,\"digest\":\"$undefined\"}\n"])</script><script>self.__next_f.push([1,"e:\"$9:metadata\"\n"])</script></body></html>
+404
+HTTP/1.1 404 Not Found
+access-control-allow-origin: http://localhost:3000
+content-type: application/json; charset=utf-8
+content-length: 78
+Date: Tue, 29 Dec 2026 10:32:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{"error":{"code":"PRODUCT_NOT_FOUND","message":"محصول پیدا نشد."}}
+validation
+HTTP/1.1 400 Bad Request
+access-control-allow-origin: http://localhost:3000
+content-type: application/json; charset=utf-8
+content-length: 95
+Date: Tue, 29 Dec 2026 10:32:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{"error":{"code":"INVALID_REQUEST","message":"اطلاعات محصول معتبر نیست."}}

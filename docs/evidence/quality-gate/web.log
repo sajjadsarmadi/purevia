@@ -1,0 +1,26 @@
+$ next start
+node:os:218
+  const data = getInterfaceAddresses();
+               ^
+
+NodeError [SystemError]: A system error occurred: uv_interface_addresses returned Unknown system error 1 (Unknown system error 1)
+    at Object.networkInterfaces (node:os:218:17)
+    at getNetworkHosts (/workspace/scratch/31b24e2fee63/purevia/node_modules/.pnpm/next@15.5.31_@types+node@24.19.5_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/lib/get-network-host.js:18:36)
+    at getNetworkHost (/workspace/scratch/31b24e2fee63/purevia/node_modules/.pnpm/next@15.5.31_@types+node@24.19.5_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/lib/get-network-host.js:40:19)
+    at Server.<anonymous> (/workspace/scratch/31b24e2fee63/purevia/node_modules/.pnpm/next@15.5.31_@types+node@24.19.5_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/server/lib/start-server.js:291:84)
+    at Server.emit (node:events:526:24)
+    at emitListeningNT (node:net:2490:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  code: 'ERR_SYSTEM_ERROR',
+  info: {
+    errno: 1,
+    code: 'Unknown system error 1',
+    message: 'Unknown system error 1',
+    syscall: 'uv_interface_addresses'
+  },
+  errno: [Getter/Setter],
+  syscall: [Getter/Setter]
+}
+
+Node.js v24.24.0
+[ELIFECYCLE] Command failed with exit code 1.

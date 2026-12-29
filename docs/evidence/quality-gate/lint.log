@@ -1,0 +1,6 @@
+$ pnpm --recursive --if-present lint
+Scope: 2 of 3 workspace projects
+apps/api lint$ eslint src test --max-warnings 0
+apps/web lint$ eslint src --max-warnings 0
+apps/web lint: Done
+apps/api lint: Done

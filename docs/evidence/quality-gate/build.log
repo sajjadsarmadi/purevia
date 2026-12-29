@@ -1,0 +1,36 @@
+$ pnpm --recursive --if-present build
+Scope: 2 of 3 workspace projects
+apps/api build$ tsc -p tsconfig.json && cp src/db/migrations.sql dist/src/db/migrations.sql
+apps/web build$ next build
+apps/web build:    ▲ Next.js 15.5.31
+apps/web build:    Creating an optimized production build ...
+apps/api build: Done
+apps/web build:  ✓ Compiled successfully in 1706ms
+apps/web build:    Linting and checking validity of types ...
+apps/web build:  ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+apps/web build:    Collecting page data ...
+apps/web build:    Generating static pages (0/9) ...
+apps/web build:    Generating static pages (2/9) 
+apps/web build:    Generating static pages (4/9) 
+apps/web build:    Generating static pages (6/9) 
+apps/web build:  ✓ Generating static pages (9/9)
+apps/web build:    Finalizing page optimization ...
+apps/web build:    Collecting build traces ...
+apps/web build: Route (app)                                 Size  First Load JS
+apps/web build: ┌ ○ /                                    2.46 kB         108 kB
+apps/web build: ├ ○ /_not-found                            994 B         103 kB
+apps/web build: ├ ○ /admin                               3.37 kB         106 kB
+apps/web build: ├ ƒ /brand/[slug]                        2.46 kB         108 kB
+apps/web build: ├ ƒ /category/[slug]                     2.46 kB         108 kB
+apps/web build: ├ ƒ /compare                             1.46 kB         107 kB
+apps/web build: ├ ○ /demo                                1.77 kB         108 kB
+apps/web build: ├ ƒ /products/[slug]                     1.56 kB         107 kB
+apps/web build: ├ ○ /robots.txt                            127 B         103 kB
+apps/web build: └ ƒ /sitemap.xml                           127 B         103 kB
+apps/web build: + First Load JS shared by all             102 kB
+apps/web build:   ├ chunks/268-a4a5cf8ecea2932f.js       46.2 kB
+apps/web build:   ├ chunks/86c60d10-9c3fd2d004112f6a.js  54.2 kB
+apps/web build:   └ other shared chunks (total)          1.93 kB
+apps/web build: ○  (Static)   prerendered as static content
+apps/web build: ƒ  (Dynamic)  server-rendered on demand
+apps/web build: Done
