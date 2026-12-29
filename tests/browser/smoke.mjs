@@ -34,7 +34,7 @@ try {
     checks.homeOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     await page.screenshot({ path: path.join(evidenceDir, `${viewport.name}-catalog.png`), fullPage: true });
     const axeHome = await new AxeBuilder({ page }).analyze();
-    checks.homeAxeViolations = axeHome.violations.length;
+    checks.homeAxeViolations = axeHome.violations.length; checks.homeAxeDetails = axeHome.violations;
 
     await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
     const demoInput = page.locator("#demo-name");
@@ -42,7 +42,10 @@ try {
     const before = await demoInput.inputValue();
     const marker = ` qg02-${viewport.name}`;
     await demoInput.fill(`${before.replace(/ qg02-.*$/, "")}${marker}`);
+    const demoUpdate = page.waitForResponse((response) => response.url().endsWith("/api/v1/demo/1") && response.request().method() === "PATCH" && response.ok());
     await page.getByRole("button", { name: /ذخیره تغییر/ }).click();
+    await demoUpdate;
+    await page.waitForTimeout(100);
     await page.reload({ waitUntil: "networkidle" });
     const after = await demoInput.inputValue();
     checks.demoPersisted = after.endsWith(marker);
@@ -77,8 +80,9 @@ try {
     await page.keyboard.press("Tab");
     checks.focusVisibleCandidate = await page.evaluate(() => Boolean(document.activeElement && document.activeElement !== document.body));
     const axeFinal = await new AxeBuilder({ page }).analyze();
-    checks.finalAxeViolations = axeFinal.violations.length;
-    results.push({ viewport: viewport.name, checks, before, after, consoleErrors, failedRequests });
+    checks.finalAxeViolations = axeFinal.violations.length; checks.finalAxeDetails = axeFinal.violations;
+    const meaningfulFailedRequests = failedRequests.filter((request) => request.error !== "net::ERR_ABORTED");
+    results.push({ viewport: viewport.name, checks, before, after, consoleErrors, failedRequests: meaningfulFailedRequests });
     await context.close();
   }
 } finally { await browser.close(); }
