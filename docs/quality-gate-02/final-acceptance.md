@@ -3,7 +3,7 @@
 - Repository: https://github.com/sajjadsarmadi/purevia (private)
 - Tested source commit: `bdbf1a1`
 - Successful GitHub Actions run: https://github.com/sajjadsarmadi/purevia/actions/runs/52546836741
-- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18154188895/zip)
+- Artifact: [purevia-quality-gate-02](https://api.github.com/repos/sajjadsarmadi/purevia/actions/artifacts/18156085854/zip)
 - Automated tests: **17 PASS, 0 FAIL**
 - Browser viewport rows: **5 PASS, 0 FAIL, 0 BLOCKED**
 - Browser console/network: **0 errors / 0 failed requests**
@@ -17,4 +17,4 @@
 
 ## Remaining non-acceptance items
 
-Before a real public deployment, owner approval is still required for production authentication, TLS, secret management, rate limiting and any staging hosting/domain. No paid service or public deployment was created by this gate.
+Before a real public deployment, owner approval is still required for production authentication, TLS, secret management, rate limiting and any staging hosting/domain. Vercel staging was attempted after owner approval, but its GitHub signup flow required phone verification and did not accept the available Iranian number. No DNS records were changed, no public deployment was created, and the private GitHub Actions workflow remains the canonical acceptance environment.
