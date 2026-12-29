@@ -1,0 +1,5 @@
+Screenshot retry timestamp: 2026-12-29T11:12Z
+Environment: attached cloud workspace, Node v24.24.0, pnpm 11.25.0.
+API and Next started in terminal sessions with the existing libuv shim.
+Browser attempt: http://localhost:3000/demo -> net::ERR_CONNECTION_REFUSED from CUA cloud browser.
+Result: no browser page was observed and no screenshot was created. This is a browser/workspace isolation failure, not a UI PASS.

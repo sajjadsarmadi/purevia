@@ -30,3 +30,7 @@ The repeatable bundle is `tests/browser/smoke.mjs` and `tests/browser/README.md`
 - API and database persistence, outage/recovery and safe error envelopes are covered by executable tests and logs.
 
 These are not substitutes for the blocked browser criteria. A normal local machine or a connected environment with a real Chromium and access to the running services must run `pnpm test:browser` before visual acceptance.
+
+## Additional screenshot retry (2026-12-29)
+
+After reattaching the cloud workspace, API and Next were started again with the documented shim. The CUA browser still returned `net::ERR_CONNECTION_REFUSED` for `http://localhost:3000/demo`; no page state or screenshot was available. Evidence: `docs/evidence/quality-gate/screenshot-retry-20261229.log`. The screenshot criterion remains BLOCKED.
