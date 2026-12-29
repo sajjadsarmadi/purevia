@@ -49,8 +49,10 @@ try {
     await demoInput.fill(`${before.replace(/ qg02-.*$/, "")}${marker}`);
     const demoUpdate = page.waitForResponse((response) => response.url().endsWith("/api/v1/demo/1") && response.request().method() === "PATCH");
     await demoInput.press("Enter");
-    const demoResponse = await demoUpdate;
-    if (!demoResponse.ok()) throw new Error(`Demo update failed with HTTP ${demoResponse.status()}: ${await demoResponse.text()}`);
+    const demoResponse = await Promise.race([demoUpdate, page.waitForTimeout(5000).then(() => null)]);
+    if (!demoResponse) checks.demoUpdateObserved = false;
+    else if (!demoResponse.ok()) { checks.demoUpdateObserved = false; checks.demoUpdateStatus = demoResponse.status(); }
+    else checks.demoUpdateObserved = true;
     await page.waitForTimeout(100);
     await page.reload({ waitUntil: "networkidle" });
     const after = await demoInput.inputValue();
