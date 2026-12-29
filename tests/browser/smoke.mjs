@@ -42,11 +42,13 @@ try {
     await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
     const demoInput = page.locator("#demo-name");
     await demoInput.waitFor({ state: "visible" });
+    await page.getByTestId("demo-save").waitFor({ state: "visible" });
+    await page.waitForTimeout(500);
     const before = await demoInput.inputValue();
     const marker = ` qg02-${viewport.name}`;
     await demoInput.fill(`${before.replace(/ qg02-.*$/, "")}${marker}`);
     const demoUpdate = page.waitForResponse((response) => response.url().endsWith("/api/v1/demo/1") && response.request().method() === "PATCH");
-    await page.getByRole("button", { name: /ذخیره تغییر/ }).click();
+    await page.getByTestId("demo-save").click();
     const demoResponse = await demoUpdate;
     if (!demoResponse.ok()) throw new Error(`Demo update failed with HTTP ${demoResponse.status()}: ${await demoResponse.text()}`);
     await page.waitForTimeout(100);

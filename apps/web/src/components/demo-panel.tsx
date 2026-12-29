@@ -54,7 +54,7 @@ export function DemoPanel() {
         <label htmlFor="demo-name">نام رکورد</label>
         <div className="form-row">
           <input id="demo-name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={120} required />
-          <button type="submit" disabled={status === "saving"}>{status === "saving" ? "در حال ذخیره..." : "ذخیره تغییر"}</button>
+          <button data-testid="demo-save" type="submit" disabled={status === "saving"}>{status === "saving" ? "در حال ذخیره..." : "ذخیره تغییر"}</button>
         </div>
       </form>
       <p className="updated">آخرین تغییر: {new Date(item.updatedAt).toLocaleString("fa-IR")}</p>
