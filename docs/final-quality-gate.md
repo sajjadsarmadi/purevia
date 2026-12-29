@@ -1,6 +1,6 @@
 # Purevia — Quality Gate 01 Final Acceptance
 
-- **Final source commit:** 5919fd9
+- **Final source commit:** 1499913
 - **Baseline:** `9d4e8ac`
 - **Scope:** stages 1.1 and 1.2 only; stage 1.3 not started
 - **Environment:** Node `v24.24.0`, pnpm `11.25.0`
