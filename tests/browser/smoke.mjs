@@ -8,6 +8,9 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const adminToken = process.env.PUREVIA_ADMIN_TOKEN ?? "";
 const evidenceDir = path.resolve("docs/evidence/browser");
 fs.mkdirSync(evidenceDir, { recursive: true });
+fs.rmSync(path.join(evidenceDir, "browser-run.log"), { force: true });
+process.on("uncaughtException", (error) => { fs.writeFileSync(path.join(evidenceDir, "browser-run-error.log"), `${error?.stack ?? error}\n`); process.exitCode = 1; });
+process.on("unhandledRejection", (error) => { fs.writeFileSync(path.join(evidenceDir, "browser-run-error.log"), `${error?.stack ?? error}\n`); process.exitCode = 1; });
 const viewports = [
   { name: "mobile-360x800", width: 360, height: 800 },
   { name: "mobile-390x844", width: 390, height: 844 },
