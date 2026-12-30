@@ -79,7 +79,7 @@ async function assertNoRootOverflow(page, label) {
     const root = document.documentElement;
     const body = document.body;
     const candidates = [root, body, ...document.querySelectorAll("main, .shell, [data-layout-root]")];
-    return candidates.filter((element) => element.scrollWidth > element.clientWidth + 1).map((element) => ({ tag: element.tagName, className: element.className, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth }));
+    return candidates.filter((element) => element.scrollWidth > element.clientWidth + 1).map((element) => ({ tag: element.tagName, className: element.className, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, children: [...element.children].map((child) => ({ tag: child.tagName, className: child.className, scrollWidth: child.scrollWidth, clientWidth: child.clientWidth, rect: Math.round(child.getBoundingClientRect().width) })).filter((child) => child.scrollWidth > child.clientWidth + 1) }));
   });
   assert(result.length === 0, `root overflow on ${label}: ${JSON.stringify(result)}`);
 }
