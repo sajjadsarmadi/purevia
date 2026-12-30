@@ -23,6 +23,7 @@
   --radius-sm:var(--pv-radius-sm); --radius-md:var(--pv-radius-md); --radius-lg:var(--pv-radius-lg); --radius-pill:var(--pv-radius-pill); --shadow-sm:var(--pv-shadow-sm); --shadow-md:var(--pv-shadow-md); --ease:var(--pv-ease); --motion-fast:var(--pv-motion-fast); --motion-base:var(--pv-motion-base);
 }
 * { box-sizing:border-box; }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @font-face { font-family:"Vazirmatn"; src:url("/fonts/Vazirmatn-wght.woff2") format("woff2"); font-style:normal; font-weight:100 900; font-display:swap; }
 html { background:var(--cream); }
 body { margin:0; background:radial-gradient(circle at 85% 4%, #eef8f0 0, transparent 30rem), var(--cream); color:var(--ink); font-family:"Vazirmatn",Tahoma,Arial,sans-serif; }
