@@ -3,9 +3,9 @@
 ## Version under test
 
 - Repository: `https://github.com/sajjadsarmadi/purevia`
-- Final tested commit: `219921e6381356fc6af563523e72fd85a9808dd3`
+- Final tested commit: `623972bc6a60dfb2b07c4c0558ce66cc50db6c76`
 - Workflow: `Purevia Quality Gate 02`
-- GitHub Actions run: [Run 31](https://github.com/sajjadsarmadi/purevia/actions/runs/52600012578)
+- GitHub Actions run: [Run 41](https://github.com/sajjadsarmadi/purevia/actions/runs/52746057776)
 - Run attempt: 1
 - Job result: `quality-gate: success`
 
@@ -15,9 +15,9 @@ The Version 3 roadmap file was not present in the checked-out repository at the 
 
 - Central Purevia tokens for emerald, champagne gold, navy, semantic colors, radii, elevation, and motion.
 - RTL-first responsive styling with visible keyboard focus and `prefers-reduced-motion` support.
-- Reusable primitives in `apps/web/src/components/ui.tsx`: `Button`, `Input`, `Select`, `Check`, `Badge`, `Price`, `Breadcrumbs`, `EmptyState`, `Alert`, and `SectionHeader`.
-- Design primitives applied to the live catalog, product cards, product detail, comparison, and demo/error-recovery flows.
-- Internal gallery at `/design-system`, marked `noindex`.
+- Reusable primitives in `apps/web/src/components/ui.tsx`: `Button`, `Link`, `Input`, `Textarea`, `Select`, `Check`, `Badge`, `Card`, `Price`, `ExpiryDate`, `Breadcrumbs`, `EmptyState`, `Loading`, `Skeleton`, `Alert`, `SectionHeader`, `Tabs`, `Dialog`, `Drawer`, `Toast`, `Pagination`, and `Table`.
+- Design primitives applied to the live catalog, product cards, product detail, comparison, demo/error-recovery flows, and management-compatible gallery examples.
+- Internal gallery at `/design-system`, marked `noindex`, with working Tabs, Dialog, Drawer, Toast, Pagination, Table, ExpiryDate, Loading and Skeleton examples.
 - Documentation at `docs/stage-1.3-design-system.md`.
 - Catalog request race protection and detail breadcrumbs regression fixes.
 
@@ -30,20 +30,20 @@ No API route, database schema, authentication model, payment behavior, or custom
 | TypeScript | `pnpm typecheck` | PASS |
 | ESLint | `pnpm lint` | PASS |
 | Build | `pnpm build` | PASS |
-| Browser E2E | `pnpm test:browser` in Run 31 | PASS, 19/19 records |
+| Browser E2E | `pnpm test:browser` in Run 41 | PASS, 19/19 records plus 7/7 design-system records |
 | Automated regression | Existing Quality Gate workflow | PASS |
-| Screenshots | Run 31 artifact | 21 PNG files |
-| Accessibility scan | axe-core in browser records | PASS, no violations recorded in tested states |
-| Clean package | `Purevia-stage-1.3-219921e.zip` | generated from tested commit |
+| Screenshots | Run 41 artifact | 28 PNG files |
+| Accessibility scan | axe-core in browser records | PASS, no violations recorded in 19 regression + 7 design-system states |
+| Clean package | `Purevia-stage-1.3-623972bc.zip` | generated from tested commit |
 
 ## Browser coverage
 
 - A/B/C: `360×800`, `390×844`, `768×1024`, `1366×900`, `1920×1080` — all PASS.
 - D/E: `390×844`, `1366×900` — all PASS.
-- Evidence: `docs/evidence/browser/browser-run.json` and 21 named screenshots in the delivery bundle.
+- Evidence: `docs/evidence/browser/browser-run.json` and 28 named screenshots in the delivery bundle.
 
 ## Limitations
 
 - The cloud workspace could not download a Playwright-managed browser binary because the CDN returned HTTP 403. The successful real-browser evidence comes from GitHub Actions, where Chromium was installed and the workflow completed.
-- The repository does not contain a licensed local Persian font asset. The CSS uses a `Vazirmatn`-first stack with Tahoma/Arial fallbacks. Bundling a font requires an owner-approved asset/license; no unlicensed font was added.
-- No production hosting, DNS, domain, customer authentication, or Stage 1.4 work was started.
+- Vazirmatn v33.003 is now bundled locally as a variable WOFF2 with its upstream README and SIL Open Font License file. The browser suite verified the local face is loaded and no font CDN is required.
+- No production hosting, DNS, domain, customer authentication, or Stage 1.4 work was started. The clean CI run is authoritative for browser/build evidence; the cloud workspace itself cannot download Chromium because its CDN request is blocked.
