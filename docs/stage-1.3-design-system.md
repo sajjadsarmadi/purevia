@@ -14,14 +14,14 @@ Central tokens live in `apps/web/src/app/globals.css`:
 - Elevation: `--shadow-sm`, `--shadow-md`
 - Motion: `--ease`, `--motion-fast`, `--motion-base`
 
-The stylesheet includes a `prefers-reduced-motion` override. The current repository has no licensed local font file; the stack uses `Vazirmatn` when installed by the host, then Tahoma/Arial fallbacks. Adding a bundled font requires an owner-approved font asset/license.
+The stylesheet includes a `prefers-reduced-motion` override. Vazirmatn v33.003 is bundled locally as a variable WOFF2 under `apps/web/public/fonts/`, with its upstream README and SIL Open Font License file. CSS loads it through a local `@font-face` and falls back to Tahoma/Arial, so runtime rendering does not require a font CDN.
 
 ## Reusable primitives
 
-`apps/web/src/components/ui.tsx` provides `Button`, `Input`, `Select`, `Check`, `Badge`, `Price`, `Breadcrumbs`, `EmptyState`, `Alert`, and `SectionHeader`. These primitives expose labels, invalid/help text, semantic roles, and visible focus styles.
+`apps/web/src/components/ui.tsx` provides reusable `Button`, `Link`, `Input`, `Textarea`, `Select`, `Check`, `Badge`, `Card`, `Price`, `ExpiryDate`, `Breadcrumbs`, `SectionHeader`, `EmptyState`, `Loading`, `Skeleton`, `Alert`, `Tabs`, `Dialog`, `Drawer`, `Toast`, `Pagination`, and `Table`. These primitives expose typed props, labels, invalid/help text, semantic roles, visible focus styles, keyboard navigation, and reduced-motion-safe states.
 
 The catalog, product-card, product-detail, compare, and demo flows now consume the primitives without changing API calls or product data. The gallery is available at `/design-system` and is marked `noindex`.
 
 ## Validation plan
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm build`, and the existing Quality Gate browser suite. Review `/design-system`, `/`, `/products/[slug]`, `/compare`, `/admin`, and `/demo` at 360×800, 390×844, 768×1024, 1366×900, and 1920×1080. The Quality Gate suite remains the source of truth for regression behavior. A local Chromium binary was unavailable in this cloud workspace; CI is the required source for real-browser evidence.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm test:browser`, and `pnpm test:browser:design-system`. Review `/design-system`, `/`, `/products/[slug]`, `/compare`, `/admin`, and `/demo` at 360×800, 390×844, 768×1024, 1366×900, and 1920×1080. The design-system suite asserts axe violations, local font loading, root overflow, keyboard Tabs/Dialog/Drawer/Toast/Pagination, and reduced motion. A local Chromium binary was unavailable in this cloud workspace; CI is the required source for real-browser evidence.

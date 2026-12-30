@@ -66,7 +66,7 @@ async function createFixture() {
   await context.dispose();
   return { tag, brandA, brandB, categoryA, categoryB, compareA, compareB, brandBProduct, categoryBProduct };
 }
-async function axe(page) { const result = await new AxeBuilder({ page }).analyze(); return { count: result.violations.length, violations: result.violations }; }
+async function axe(page) { const result = await new AxeBuilder({ page }).analyze(); assert(result.violations.length === 0, `axe violations: ${JSON.stringify(result.violations)}`); return { count: result.violations.length, violations: result.violations }; }
 async function viewportContext() { return browser.newContext({ viewport: { width: 360, height: 800 } }); }
 async function loginAdmin(page) {
   await page.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
@@ -74,6 +74,15 @@ async function loginAdmin(page) {
   await page.getByRole("heading", { name: "فهرست محصولات" }).waitFor({ state: "visible" });
 }
 async function visibleSet(page) { return new Set(await slugsFromCards(page)); }
+async function assertNoRootOverflow(page, label) {
+  const result = await page.evaluate(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const candidates = [root, body, ...document.querySelectorAll("main, .shell, [data-layout-root]")];
+    return candidates.filter((element) => element.scrollWidth > element.clientWidth + 1).map((element) => ({ tag: element.tagName, className: element.className, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth }));
+  });
+  assert(result.length === 0, `root overflow on ${label}: ${JSON.stringify(result)}`);
+}
 async function selectAndWait(page, selector, value) {
   await Promise.all([
     page.waitForResponse((response) => response.url().includes("/api/v1/products?") && response.request().method() === "GET"),
@@ -83,6 +92,7 @@ async function selectAndWait(page, selector, value) {
 }
 async function runScenarioA(page, viewport) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  await assertNoRootOverflow(page, `catalog-${viewport.name}`);
   await page.getByRole("link", { name: new RegExp(fixture.compareA.nameFa) }).waitFor({ state: "visible" });
   await selectAndWait(page, "#brand-filter", fixture.brandA.slug);
   const brandSlugs = await visibleSet(page);
@@ -114,6 +124,7 @@ async function runScenarioA(page, viewport) {
 }
 async function runScenarioB(page, viewport) {
   await loginAdmin(page);
+  await assertNoRootOverflow(page, `admin-${viewport.name}`);
   const tag = nowTag();
   const slug = `qg-final-edit-${tag}`;
   const sku = `QG-FINAL-EDIT-${tag}`;
@@ -144,6 +155,7 @@ async function runScenarioB(page, viewport) {
   assert(await page.getByPlaceholder("قیمت به واحد کوچک").inputValue() === "6200", "edited price did not persist after refresh");
   assert((await page.getByPlaceholder(/ویژگی‌ها به JSON/).inputValue()).includes("طلایی"), "edited structured attribute did not persist after refresh");
   await page.goto(`${baseUrl}/products/${slug}`, { waitUntil: "networkidle" });
+  await assertNoRootOverflow(page, `product-${viewport.name}`);
   await page.getByText(`محصول ویرایش نهایی ${tag}`).waitFor({ state: "visible" });
   assert((await page.locator("body").innerText()).includes("۶٬۲۰۰") || (await page.locator("body").innerText()).includes("6,200"), "updated price is not shown on public detail");
   assert((await page.locator("body").innerText()).includes("طلایی"), "updated attribute is not shown on public detail");
@@ -159,11 +171,13 @@ async function runScenarioB(page, viewport) {
 }
 async function runScenarioC(page, viewport) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  await assertNoRootOverflow(page, `catalog-compare-${viewport.name}`);
   const first = page.locator("article.product-card").filter({ hasText: fixture.compareA.nameFa }).getByRole("checkbox", { name: "مقایسه" });
   const second = page.locator("article.product-card").filter({ hasText: fixture.compareB.nameFa }).getByRole("checkbox", { name: "مقایسه" });
   await first.check(); await second.check();
   await page.getByRole("link", { name: /مشاهده مقایسه/ }).click();
   await page.waitForURL(/\/compare\?ids=/); await page.waitForLoadState("networkidle");
+  await assertNoRootOverflow(page, `compare-${viewport.name}`);
   await page.getByRole("columnheader", { name: fixture.compareA.nameFa }).waitFor({ state: "visible" });
   await page.getByRole("columnheader", { name: fixture.compareB.nameFa }).waitFor({ state: "visible" });
   const headers = await page.getByRole("columnheader").allTextContents();
@@ -203,6 +217,7 @@ async function runScenarioD(page, viewport) {
   let outageStarted = false;
   try {
     await page.goto(`${baseUrl}/demo`, { waitUntil: "networkidle" });
+    await assertNoRootOverflow(page, `demo-${viewport.name}`);
     await page.locator("#demo-name").waitFor({ state: "visible" });
     const apiPid = readPid();
     assert(apiPid, "ci-logs/api.pid is required for isolated API outage test");
@@ -245,6 +260,7 @@ async function tabUntil(page, predicate, limit = 80) {
 }
 async function runScenarioE(page, viewport) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  await assertNoRootOverflow(page, `keyboard-catalog-${viewport.name}`);
   await page.locator("body").focus();
   const searchFocus = await tabUntil(page, (info) => info?.id === "catalog-search");
   assert(searchFocus.focusVisible && searchFocus.visible, "catalog search focus is not visibly indicated");

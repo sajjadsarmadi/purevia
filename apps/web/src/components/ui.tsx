@@ -1,43 +1,61 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+"use client";
 
-export function Button({ variant = "primary", size = "md", children, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg" }) {
-  return <button className={`ui-button ui-button-${variant} ui-button-${size} ${className}`} {...props}>{children}</button>;
+import { useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+
+const focusable = "a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex='-1'])";
+
+export function Button({ variant = "primary", size = "md", loading = false, children, className = "", disabled, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" | "outline"; size?: "sm" | "md" | "lg"; loading?: boolean }) {
+  return <button className={`ui-button ui-button-${variant} ui-button-${size} ${className}`} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>{loading && <span className="ui-spinner" aria-hidden="true" />}{children}</button>;
 }
 
-export function Input({ label, hint, error, id, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: string; error?: string }) {
+function helpId(id: string) { return `${id}-help`; }
+
+export function Input({ label, hint, error, id, required, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: string; error?: string }) {
   const fieldId = id ?? `field-${label?.replace(/\s+/g, "-") ?? "input"}`;
-  return <label className="ui-field" htmlFor={fieldId}><span className="ui-field-label">{label}</span><input id={fieldId} className={error ? "ui-input is-error" : "ui-input"} aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${fieldId}-help` : undefined} {...props} />{(hint || error) && <small id={`${fieldId}-help`} className={error ? "ui-field-error" : "ui-field-hint"}>{error ?? hint}</small>}</label>;
+  return <label className="ui-field" htmlFor={fieldId}>{label && <span className="ui-field-label">{label}{required && <span aria-hidden="true"> *</span>}</span>}<input id={fieldId} className={error ? "ui-input is-error" : "ui-input"} aria-invalid={Boolean(error)} aria-required={required || undefined} aria-describedby={hint || error ? helpId(fieldId) : undefined} required={required} {...props} />{(hint || error) && <small id={helpId(fieldId)} className={error ? "ui-field-error" : "ui-field-hint"}>{error ?? hint}</small>}</label>;
 }
 
-export function Select({ label, children, id, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label?: string }) {
+export function Textarea({ label, hint, error, id, required, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; hint?: string; error?: string }) {
+  const fieldId = id ?? `textarea-${label?.replace(/\s+/g, "-") ?? "input"}`;
+  return <label className="ui-field" htmlFor={fieldId}>{label && <span className="ui-field-label">{label}{required && <span aria-hidden="true"> *</span>}</span>}<textarea id={fieldId} className={error ? "ui-input is-error" : "ui-input"} aria-invalid={Boolean(error)} aria-required={required || undefined} aria-describedby={hint || error ? helpId(fieldId) : undefined} required={required} {...props} />{(hint || error) && <small id={helpId(fieldId)} className={error ? "ui-field-error" : "ui-field-hint"}>{error ?? hint}</small>}</label>;
+}
+
+export function Select({ label, children, id, required, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label?: string }) {
   const fieldId = id ?? `select-${label?.replace(/\s+/g, "-") ?? "input"}`;
-  return <label className="ui-field" htmlFor={fieldId}><span className="ui-field-label">{label}</span><select id={fieldId} className="ui-input" {...props}>{children}</select></label>;
+  return <label className="ui-field" htmlFor={fieldId}>{label && <span className="ui-field-label">{label}{required && <span aria-hidden="true"> *</span>}</span>}<select id={fieldId} className="ui-input" aria-required={required || undefined} required={required} {...props}>{children}</select></label>;
 }
 
-export function Check({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
-  return <label className="ui-check"><input type="checkbox" {...props} /><span>{label}</span></label>;
+export function Check({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) { return <label className="ui-check"><input type="checkbox" {...props} /><span>{label}</span></label>; }
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "success" | "warning" | "danger" }) { return <span className={`ui-badge ui-badge-${tone}`}>{children}</span>; }
+export function Price({ value, currency = "تومان" }: { value: number; currency?: string }) { return <span className="ui-price"><strong>{value.toLocaleString("fa-IR")}</strong><small>{currency}</small></span>; }
+export function ExpiryDate({ value, warningDays = 30, testId }: { value?: string | Date | null; warningDays?: number; testId?: string }) {
+  if (!value) return <Badge>تاریخ انقضا نامشخص</Badge>;
+  const date = new Date(value); if (Number.isNaN(date.getTime())) return <Badge tone="danger">تاریخ نامعتبر</Badge>;
+  const days = Math.ceil((date.getTime() - Date.now()) / 86400000); const tone = days < 0 ? "danger" : days <= warningDays ? "warning" : "success";
+  return <span className="ui-expiry" data-testid={testId}><Badge tone={tone}>{days < 0 ? "منقضی‌شده" : days <= warningDays ? "نزدیک به انقضا" : "معتبر"}</Badge><time dateTime={date.toISOString()}>{date.toLocaleDateString("fa-IR")}</time></span>;
+}
+export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) { return <nav className="ui-breadcrumbs" aria-label="مسیر صفحه">{items.map((item, index) => <span key={`${item.label}-${index}`}>{item.href ? <a href={item.href}>{item.label}</a> : item.label}{index < items.length - 1 && <b aria-hidden="true">/</b>}</span>)}</nav>; }
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) { return <div className="ui-state ui-state-empty" role="status"><span className="ui-state-icon" aria-hidden="true">◌</span><h3>{title}</h3>{children && <p>{children}</p>}</div>; }
+export function Alert({ tone = "error", title, children }: { tone?: "error" | "success" | "info"; title: string; children?: ReactNode }) { return <div className={`ui-alert ui-alert-${tone}`} role={tone === "error" ? "alert" : "status"}><strong>{title}</strong>{children && <p>{children}</p>}</div>; }
+export function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) { return <div className="ui-section-header"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</div>; }
+export function Link({ children, variant = "default", className = "", ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: "default" | "muted" | "button" }) { return <a className={`ui-link ui-link-${variant} ${className}`} {...props}>{children}</a>; }
+export function Card({ children, className = "", ...props }: HTMLAttributes<HTMLElement> & { children: ReactNode }) { return <section className={`ui-card ${className}`} {...props}>{children}</section>; }
+export function Loading({ label = "در حال بارگذاری..." }: { label?: string }) { return <div className="ui-loading" role="status" aria-live="polite"><span className="ui-spinner" aria-hidden="true" />{label}</div>; }
+export function Skeleton({ width = "100%", height = "1rem", className = "" }: { width?: string; height?: string; className?: string }) { return <span className={`ui-skeleton ${className}`} style={{ width, height }} aria-hidden="true" />; }
+
+export function Tabs({ items, defaultValue }: { items: Array<{ value: string; label: string; content: ReactNode }>; defaultValue?: string }) {
+  const [active, setActive] = useState(defaultValue ?? items[0]?.value ?? ""); const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  function move(index: number) { const next = (index + items.length) % items.length; setActive(items[next]?.value ?? ""); refs.current[next]?.focus(); }
+  const current = items.find((item) => item.value === active) ?? items[0];
+  return <div className="ui-tabs"><div className="ui-tab-list" role="tablist" aria-label="بخش‌های صفحه">{items.map((item, index) => <button key={item.value} ref={(node) => { refs.current[index] = node; }} className="ui-tab" type="button" role="tab" aria-selected={item.value === current?.value} aria-controls={`panel-${item.value}`} tabIndex={item.value === current?.value ? 0 : -1} onClick={() => setActive(item.value)} onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); move(index - 1); } if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); move(index + 1); } if (event.key === "Home") { event.preventDefault(); move(0); } if (event.key === "End") { event.preventDefault(); move(items.length - 1); } }}>{item.label}</button>)}</div>{current && <div id={`panel-${current.value}`} className="ui-tab-panel" role="tabpanel" tabIndex={0}>{current.content}</div>}</div>;
 }
 
-export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "success" | "warning" | "danger" }) {
-  return <span className={`ui-badge ui-badge-${tone}`}>{children}</span>;
+function useDialogKeys(open: boolean, onClose: () => void, ref: React.RefObject<HTMLDivElement | null>) {
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (!open) return; previous.current = document.activeElement as HTMLElement; const node = ref.current; const first = node?.querySelector<HTMLElement>(focusable); first?.focus(); const handler = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); onClose(); return; } if (event.key !== "Tab" || !node) return; const all = [...node.querySelectorAll<HTMLElement>(focusable)]; if (!all.length) return; const firstEl = all[0]!; const lastEl = all[all.length - 1]!; if (event.shiftKey && document.activeElement === firstEl) { event.preventDefault(); lastEl.focus(); } else if (!event.shiftKey && document.activeElement === lastEl) { event.preventDefault(); firstEl.focus(); } }; document.addEventListener("keydown", handler); return () => { document.removeEventListener("keydown", handler); previous.current?.focus(); }; }, [open, onClose, ref]);
 }
-
-export function Price({ value, currency = "تومان" }: { value: number; currency?: string }) {
-  return <span className="ui-price"><strong>{value.toLocaleString("fa-IR")}</strong><small>{currency}</small></span>;
-}
-
-export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
-  return <nav className="ui-breadcrumbs" aria-label="مسیر صفحه">{items.map((item, index) => <span key={`${item.label}-${index}`}>{item.href ? <a href={item.href}>{item.label}</a> : item.label}{index < items.length - 1 && <b aria-hidden="true">/</b>}</span>)}</nav>;
-}
-
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="ui-state ui-state-empty" role="status"><span className="ui-state-icon" aria-hidden="true">◌</span><h3>{title}</h3>{children && <p>{children}</p>}</div>;
-}
-
-export function Alert({ tone = "error", title, children }: { tone?: "error" | "success" | "info"; title: string; children?: ReactNode }) {
-  return <div className={`ui-alert ui-alert-${tone}`} role={tone === "error" ? "alert" : "status"}><strong>{title}</strong>{children && <p>{children}</p>}</div>;
-}
-
-export function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) {
-  return <div className="ui-section-header"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</div>;
-}
+export function Dialog({ open, onClose, title, children, testId }: { open: boolean; onClose: () => void; title: string; children: ReactNode; testId?: string }) { const ref = useRef<HTMLDivElement>(null); useDialogKeys(open, onClose, ref); if (!open) return null; return <div className="ui-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><div ref={ref} className="ui-dialog" data-testid={testId} role="dialog" aria-modal="true" aria-labelledby="ui-dialog-title"><div className="ui-dialog-head"><h2 id="ui-dialog-title">{title}</h2><Button variant="ghost" size="sm" aria-label="بستن" onClick={onClose}>×</Button></div>{children}</div></div>; }
+export function Drawer({ open, onClose, title, children, testId }: { open: boolean; onClose: () => void; title: string; children: ReactNode; testId?: string }) { const ref = useRef<HTMLDivElement>(null); useDialogKeys(open, onClose, ref); if (!open) return null; return <div className="ui-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><aside ref={ref} className="ui-drawer" data-testid={testId} role="dialog" aria-modal="true" aria-labelledby="ui-drawer-title"><div className="ui-dialog-head"><h2 id="ui-drawer-title">{title}</h2><Button variant="ghost" size="sm" aria-label="بستن" onClick={onClose}>×</Button></div>{children}</aside></div>; }
+export function Toast({ open, tone = "success", message, onClose, testId }: { open: boolean; tone?: "success" | "warning" | "error" | "info"; message: string; onClose?: () => void; testId?: string }) { if (!open) return null; return <div className={`ui-toast ui-toast-${tone}`} data-testid={testId} role="status" aria-live="polite"><span>{message}</span>{onClose && <Button variant="ghost" size="sm" aria-label="بستن پیام" onClick={onClose}>×</Button>}</div>; }
+export function Pagination({ page, pageCount, onChange, testId }: { page: number; pageCount: number; onChange: (page: number) => void; testId?: string }) { const pages = Array.from({ length: Math.max(1, pageCount) }, (_, index) => index + 1); return <nav className="ui-pagination" data-testid={testId} aria-label="صفحه‌بندی"><Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onChange(page - 1)}>قبلی</Button>{pages.map((item) => <Button key={item} size="sm" variant={item === page ? "secondary" : "ghost"} aria-current={item === page ? "page" : undefined} aria-label={`صفحه ${item.toLocaleString("fa-IR")}`} onClick={() => onChange(item)}>{item.toLocaleString("fa-IR")}</Button>)}<Button size="sm" variant="ghost" disabled={page >= pageCount} onClick={() => onChange(page + 1)}>بعدی</Button></nav>; }
+export function Table({ headers, rows, caption, testId }: { headers: string[]; rows: ReactNode[][]; caption: string; testId?: string }) { return <div className="ui-table-wrap" data-testid={testId}><table className="ui-table"><caption>{caption}</caption><thead><tr>{headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div>; }
