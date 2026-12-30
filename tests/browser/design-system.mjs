@@ -90,6 +90,7 @@ async function runViewport(viewport, reducedMotion) {
     const axe = await new AxeBuilder({ page }).analyze();
     assert(axe.violations.length === 0, `axe violations at ${viewport.name}: ${JSON.stringify(axe.violations)}`);
     await checkAdvancedInteractions(page);
+    assert(consoleErrors.length === 0, `unexpected browser console errors at ${viewport.name}: ${JSON.stringify(consoleErrors)}`);
     if (reducedMotion) {
       const motion = await page.evaluate(() => ({ reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, animations: document.getAnimations().length }));
       assert(motion.reduced, "reduced-motion media preference was not applied");
