@@ -49,7 +49,7 @@ h1 span { color:var(--accent); }
 .demo-card h2 { margin:18px 0 6px; font-size:25px; }
 .muted,.updated { color:var(--muted); font-size:14px; line-height:1.8; }
 form { margin-top:26px; } label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; }
-.form-row { display:flex; gap:10px; }
+.form-row { display:flex; flex-wrap:wrap; gap:10px; min-width:0; }
 input { flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:13px 15px; color:var(--ink); outline:none; }
 input:focus-visible,button:focus-visible { outline:3px solid #8cc9a5; outline-offset:2px; }
 button { border:0; border-radius:12px; padding:12px 18px; background:var(--ink); color:#fff; transition:transform var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease); }
