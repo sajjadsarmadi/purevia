@@ -3,9 +3,9 @@
 ## Version under test
 
 - Repository: `https://github.com/sajjadsarmadi/purevia`
-- Final tested commit: `d89984f8cdb2e7ef834a4d290f25aca1f7d908ff`
+- Final tested commit: `006b0ae876e555e94c0b1d64160d750ae4973d5b`
 - Workflow: `Purevia Quality Gate 02`
-- GitHub Actions run: [Run 42](https://github.com/sajjadsarmadi/purevia/actions/runs/52746561067)
+- GitHub Actions run: [Run 43](https://github.com/sajjadsarmadi/purevia/actions/runs/52746944027)
 - Run attempt: 1
 - Job result: `quality-gate: success`
 
@@ -30,9 +30,9 @@ No API route, database schema, authentication model, payment behavior, or custom
 | TypeScript | `pnpm typecheck` | PASS |
 | ESLint | `pnpm lint` | PASS |
 | Build | `pnpm build` | PASS |
-| Browser E2E | `pnpm test:browser` in Run 42 | PASS, 19/19 records plus 7/7 design-system records |
+| Browser E2E | `pnpm test:browser` in Run 43 | PASS, 19/19 records plus 7/7 design-system records |
 | Automated regression | Existing Quality Gate workflow | PASS |
-| Screenshots | Run 42 artifact | 28 PNG files |
+| Screenshots | Run 43 artifact | 28 PNG files |
 | Accessibility scan | axe-core in browser records | PASS, no violations recorded in 19 regression + 7 design-system states |
 | Clean package | `Purevia-stage-1.3-623972bc.zip` | generated from tested commit |
 
