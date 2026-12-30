@@ -7,9 +7,12 @@ const baseUrl = process.env.PUREVIA_WEB_URL ?? "http://localhost:3000";
 const evidenceDir = path.resolve("docs/evidence/browser");
 fs.mkdirSync(evidenceDir, { recursive: true });
 const viewports = [
+  { name: "mobile-320x568", width: 320, height: 568 },
   { name: "mobile-360x800", width: 360, height: 800 },
   { name: "mobile-390x844", width: 390, height: 844 },
+  { name: "mobile-430x932", width: 430, height: 932 },
   { name: "tablet-768x1024", width: 768, height: 1024 },
+  { name: "tablet-1024x768", width: 1024, height: 768 },
   { name: "desktop-1366x900", width: 1366, height: 900 },
   { name: "desktop-1920x1080", width: 1920, height: 1080 }
 ];
@@ -27,10 +30,18 @@ async function checkOverflow(page) {
 }
 async function checkAdvancedInteractions(page) {
   const tabs = page.getByRole("tab");
-  assert(await tabs.count() >= 2, "gallery must expose at least two tabs");
+  assert(await page.getByRole("tablist").count() >= 2, "gallery must expose multiple independent tab groups");
+  assert(await tabs.count() >= 4, "gallery must expose at least two tabs per group");
+  const ids = await page.locator("[id]").evaluateAll((elements) => elements.map((element) => element.id));
+  assert(new Set(ids).size === ids.length, "all DOM ids must be unique");
+  const labels = await page.locator("label[for]").evaluateAll((elements) => elements.map((element) => element.getAttribute("for")));
+  assert(labels.every((id) => id && ids.includes(id)), "every label must reference an existing unique control");
+  const beforeTab = await page.locator('[role="tabpanel"]').first().innerText();
   await tabs.first().focus();
   await page.keyboard.press("ArrowLeft");
   assert(await page.locator('[role="tab"][aria-selected="true"]').count() === 1, "tab selection must expose one active tab");
+  assert((await page.locator('[role="tabpanel"]').first().innerText()) !== beforeTab, "Arrow navigation must change tab content");
+  for (const tab of await page.getByRole("tab").all()) assert(await tab.getAttribute("aria-controls") && await page.locator(`#${await tab.getAttribute("aria-controls")}`).count() === 1, "each tab must control one panel");
 
   const dialogTrigger = await expectVisible(page, '[data-testid="dialog-demo-trigger"]', "dialog trigger");
   await dialogTrigger.focus();
@@ -77,8 +88,10 @@ async function runViewport(viewport, reducedMotion) {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
   const page = await context.newPage();
   const consoleErrors = [];
+  const fontRequests = [];
   page.on("pageerror", (error) => consoleErrors.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("request", (request) => { if (request.url().includes("Vazirmatn-wght.woff2")) fontRequests.push(request.url()); });
   try {
     await page.goto(`${baseUrl}/design-system`, { waitUntil: "networkidle" });
     assert(await page.locator("html").getAttribute("dir") === "rtl", "design system must be RTL");
@@ -87,6 +100,8 @@ async function runViewport(viewport, reducedMotion) {
     const font = await page.evaluate(() => { const family = getComputedStyle(document.body).fontFamily; return { family, fontStatus: document.fonts.status, loadedFaces: Array.from(document.fonts).length, localReady: document.fonts.status === "loaded" && Array.from(document.fonts).length > 0 }; });
     assert(/Vazirmatn/i.test(font.family), "body must use the local Persian font stack");
     assert(font.localReady, "the local Persian font face must be loaded, not merely named in CSS");
+    assert(fontRequests.length > 0, "the local Persian font file must be requested by the browser");
+    assert(fontRequests.every((url) => new URL(url).hostname === new URL(baseUrl).hostname), "font must not load from an external host");
     const axe = await new AxeBuilder({ page }).analyze();
     assert(axe.violations.length === 0, `axe violations at ${viewport.name}: ${JSON.stringify(axe.violations)}`);
     await checkAdvancedInteractions(page);
@@ -96,7 +111,7 @@ async function runViewport(viewport, reducedMotion) {
       assert(motion.reduced, "reduced-motion media preference was not applied");
     }
     await page.screenshot({ path: path.join(evidenceDir, `DS-${viewport.name}-${reducedMotion ? "reduced" : "normal"}.png`), fullPage: true });
-    results.push({ status: "PASS", viewport: viewport.name, reducedMotion, overflow, font, axeViolations: axe.violations.length, consoleErrors });
+    results.push({ status: "PASS", viewport: viewport.name, reducedMotion, overflow, font, fontRequests, axeViolations: axe.violations.length, consoleErrors });
   } catch (error) {
     await page.screenshot({ path: path.join(evidenceDir, `DS-${viewport.name}-${reducedMotion ? "reduced" : "normal"}-FAIL.png`), fullPage: true }).catch(() => undefined);
     results.push({ status: "FAIL", viewport: viewport.name, reducedMotion, error: String(error), consoleErrors });

@@ -43,7 +43,7 @@ export function DemoPanel() {
   }
 
   if (status === "loading") return <p className="notice" role="status">در حال دریافت داده از سرویس...</p>;
-  if (status === "error") return <div className="notice error" role="alert"><Alert title="ارتباط با سرویس برقرار نشد">{error}</Alert><Button type="button" onClick={() => void load()}>تلاش مجدد</Button></div>;
+  if (status === "error") return <div className="notice error"><Alert title="ارتباط با سرویس برقرار نشد">{error}</Alert><Button type="button" onClick={() => void load()}>تلاش مجدد</Button></div>;
   if (!item) return null;
 
   return (

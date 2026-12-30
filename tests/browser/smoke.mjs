@@ -12,9 +12,12 @@ const evidenceDir = path.resolve("docs/evidence/browser");
 fs.mkdirSync(evidenceDir, { recursive: true });
 for (const file of fs.readdirSync(evidenceDir)) fs.rmSync(path.join(evidenceDir, file), { recursive: true, force: true });
 const viewports = [
+  { name: "mobile-320x568", width: 320, height: 568 },
   { name: "mobile-360x800", width: 360, height: 800 },
   { name: "mobile-390x844", width: 390, height: 844 },
+  { name: "mobile-430x932", width: 430, height: 932 },
   { name: "tablet-768x1024", width: 768, height: 1024 },
+  { name: "tablet-1024x768", width: 1024, height: 768 },
   { name: "desktop-1366x900", width: 1366, height: 900 },
   { name: "desktop-1920x1080", width: 1920, height: 1080 }
 ];

@@ -54,6 +54,19 @@ pnpm --filter @purevia/api test:regression
 
 For a clean verification run, use `pnpm install --frozen-lockfile` first. The lockfile has optional peer auto-installation disabled because this project uses Node 24's built-in `node:sqlite`; an unused native `better-sqlite3` package is not installed.
 
+## Stage 1.3 design-system verification
+
+The design system is code-first and reusable. The central tokens and primitives live in `apps/web/src/app/globals.css` and `apps/web/src/components/ui.tsx`; the interactive gallery is `/design-system` and is marked `noindex`. The local Vazirmatn v33.003 variable font, README and SIL OFL license are under `apps/web/public/fonts/`.
+
+```bash
+pnpm test:browser
+pnpm test:browser:design-system
+```
+
+The second command requires a real Chromium installation and verifies RTL, local font loading, root overflow, axe-core, keyboard Tabs/Dialog/Drawer/Toast/Pagination/Table behavior, focus restoration and reduced motion. CI installs Chromium and uploads machine-readable JSON, screenshots and logs under the quality-gate artifact. Do not treat source inspection or a CSS-only check as a browser PASS.
+
+To move the primitives to another React/Next.js project, copy `apps/web/src/components/ui.tsx`, the token and component sections of `apps/web/src/app/globals.css`, and the local font files/license. Preserve the required React runtime, import the primitives, set `dir="rtl"` (or adapt logical spacing for LTR), replace Purevia-specific colors through the semantic aliases, and keep the components independent from the API/database. Use the gallery as the behavioral reference.
+
 The API is available at <http://localhost:4000>.
 
 - `GET /health`
