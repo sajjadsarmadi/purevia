@@ -1,0 +1,8 @@
+command=env DATABASE_URL=/tmp/tmp.WEakcYOgez/ci.sqlite MEDIA_ROOT=/tmp/tmp.WEakcYOgez/media pnpm db:seed
+started=2026-12-31T06:59:15Z
+$ pnpm --filter @purevia/api db:seed
+$ pnpm build && node dist/src/db/seed.js
+$ tsc -p tsconfig.json && cp src/db/migrations.sql dist/src/db/migrations.sql
+Seed completed.
+exit_code=0
+finished=2026-12-31T06:59:18Z
