@@ -11,5 +11,5 @@ export function FeaturedProducts() {
   if (status === "loading") return <Loading label="در حال آماده‌سازی انتخاب‌های Purevia..." />;
   if (status === "error") return <EmptyState title="انتخاب‌های منتخب در دسترس نیستند">کاتالوگ را از صفحه فروشگاه دوباره بررسی کنید.</EmptyState>;
   if (!products.length) return <EmptyState title="هنوز محصولی برای نمایش نیست">پس از ورود داده معتبر، این بخش به‌صورت خودکار تکمیل می‌شود.</EmptyState>;
-  return <div className="product-grid featured-grid">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>;
+  return <div className="product-grid featured-grid">{products.map((product) => <ProductCard key={product.id} product={product} featured />)}</div>;
 }
