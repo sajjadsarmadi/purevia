@@ -66,7 +66,7 @@ async function checkAdvancedInteractions(page) {
     if (tablist !== tablists[0]) assert(await tablists[0].locator('[role="tab"][aria-selected="true"]').getAttribute("id") === firstGroupActive, "changing a tab group must not change another group's active tab");
   }
   assert(await page.locator('[data-testid="tabs-invalid-default"] [role="tab"][aria-selected="true"]').count() === 1, "invalid default must fall back to one active tab");
-  assert(await page.locator('[data-testid="tabs-empty-demo"]').getByRole("status").count() === 1, "empty tabs must expose an accessible empty state");
+  assert(await page.getByTestId("tabs-empty-demo").getAttribute("role") === "status", "empty tabs must expose an accessible empty state");
 
   const dialogTrigger = await expectVisible(page, '[data-testid="dialog-demo-trigger"]', "dialog trigger");
   await dialogTrigger.focus();
