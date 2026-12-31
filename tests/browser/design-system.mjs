@@ -49,13 +49,13 @@ async function checkAdvancedInteractions(page) {
       assert(Boolean(controls && linkage.exists), `each tab must control one panel: ${JSON.stringify(linkage)}`);
       assert(linkage.labelledBy === await tab.getAttribute("id"), "tab and panel ARIA linkage must be bidirectional");
     }
-    const initial = await group.locator('[role="tabpanel"]').innerText();
+    const initial = await group.locator('[role="tabpanel"]:not([hidden])').innerText();
     const activeBefore = await tablists[0].locator('[role="tab"][aria-selected="true"]').getAttribute("id");
     const first = groupTabs.first();
     await first.focus();
     await page.keyboard.press("ArrowRight");
     assert(await tablist.locator('[role="tab"][aria-selected="true"]').count() === 1, "ArrowRight must keep one active tab in the current group");
-    assert((await group.locator('[role="tabpanel"]').innerText()) !== initial, "ArrowRight must change current tab content");
+    assert((await group.locator('[role="tabpanel"]:not([hidden])').innerText()) !== initial, "ArrowRight must change current tab content");
     await page.keyboard.press("ArrowLeft");
     assert(await groupTabs.first().getAttribute("aria-selected") === "true", "ArrowLeft must return to the first tab in RTL");
     await page.keyboard.press("End");
