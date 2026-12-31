@@ -180,3 +180,8 @@ nav a:hover,.text-link:hover { color:var(--accent); }
 .premium-detail-visual .detail-image-mark { color:var(--pv-navy-800); }
 .gallery-note { color:var(--pv-gray-700); }
 @media (max-width:700px) { .premium-catalog-layout .desktop-filters { display:grid; margin-bottom:24px; } }
+/* Stage 1.4 final contrast pass */
+.hero-kicker { color:#7a5415; }
+.hero-meta { color:var(--pv-gray-700); }
+.product-image-placeholder { color:var(--pv-navy-800); }
+.product-image-index { color:var(--pv-navy-950); }
