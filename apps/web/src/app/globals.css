@@ -185,3 +185,4 @@ nav a:hover,.text-link:hover { color:var(--accent); }
 .hero-meta { color:var(--pv-gray-700); }
 .product-image-placeholder { color:var(--pv-navy-800); }
 .product-image-index { color:var(--pv-navy-950); }
+.hero-kicker { color:#6b4611 !important; }
