@@ -74,8 +74,12 @@ jobs:
           cat ci-logs/api.log || true
           cat ci-logs/web.log || true
           exit 1
+      - name: Lighthouse storefront audit
+        run: pnpm dlx --yes lighthouse@12.0.0 http://127.0.0.1:3000 --output=json --output-path=ci-logs/lighthouse.json --chrome-flags="--headless --no-sandbox" --quiet
       - name: Browser E2E and screenshots
         run: pnpm test:browser
+      - name: Stage 1.4 storefront E2E
+        run: pnpm test:browser:storefront
       - name: Stage 1.3 design-system E2E, keyboard, reduced-motion and overflow
         run: pnpm test:browser:design-system
       - name: Upload quality-gate artifacts
@@ -85,6 +89,7 @@ jobs:
           name: purevia-quality-gate-02
           path: |
             docs/evidence/browser
+            docs/evidence/storefront
             ci-logs
           if-no-files-found: warn
       - name: Stop services

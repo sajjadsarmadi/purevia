@@ -2,12 +2,7 @@ import Link from "next/link";
 import { CatalogView } from "../components/catalog-view";
 import { FeaturedProducts } from "../components/featured-products";
 import { StorefrontHeader } from "../components/storefront-header";
-
-const guideSteps = [
-  { number: "۰۱", title: "نیاز خود را روشن کنید", text: "از نوع محصول یا هدف استفاده شروع کنید؛ مسیر انتخاب بدون ادعای درمانی طراحی شده است." },
-  { number: "۰۲", title: "ویژگی‌ها را مقایسه کنید", text: "اطلاعات ساختاریافته، قیمت و وضعیت موجودی را کنار هم ببینید." },
-  { number: "۰۳", title: "با اطمینان بررسی کنید", text: "قبل از سفارش، اطلاعات ارسال و پشتیبانی در مسیر نهایی تکمیل خواهد شد." }
-];
+import { PurchaseGuide } from "../components/purchase-guide";
 
 export default function HomePage() {
   return <main className="storefront-page"><StorefrontHeader />
@@ -18,8 +13,8 @@ export default function HomePage() {
     <section id="about" className="editorial-intro shell"><div><span className="section-index">/ درباره ما</span><h2>کمتر، اما <em>دقیق‌تر.</em></h2></div><p>Purevia یک فروشگاه داده‌محور است که تجربه انتخاب را به اندازه خود محصول مهم می‌داند. اطلاعات را روشن می‌کنیم تا شما با زمان و توجه بیشتری انتخاب کنید.</p></section>
     <section id="featured" className="featured-section shell"><div className="section-heading premium-section-heading"><div><span className="section-index">/ انتخاب Purevia</span><h2>محصولات منتخب</h2></div><Link className="text-link" href="#catalog">مشاهده همه ↙</Link></div><FeaturedProducts /></section>
     <section id="catalog" className="catalog-section shell"><div className="catalog-section-head"><span className="section-index">/ کاتالوگ</span><h2>برای انتخابی که <em>قابل مقایسه</em> است.</h2><p>محصولات Forever را با فیلترهای واقعی، اطلاعات ساختاریافته و وضعیت موجودی بررسی کنید.</p></div><CatalogView /></section>
-    <section id="guide" className="guide-section shell"><div className="section-heading premium-section-heading"><div><span className="section-index">/ راهنمای انتخاب</span><h2>انتخاب از اینجا شروع می‌شود.</h2></div><span className="stage-pill">تجربه تعاملی</span></div><div className="guide-grid">{guideSteps.map((step) => <article className="guide-card" key={step.number}><span className="guide-number">{step.number}</span><h3>{step.title}</h3><p>{step.text}</p><Link className="text-link" href="#catalog">شروع مسیر ↙</Link></article>)}</div></section>
+    <section id="guide" className="guide-section shell"><PurchaseGuide /></section>
     <section className="trust-section shell"><div className="trust-copy"><span className="section-index">/ همراه شما</span><h2>شفافیت، از اولین کلیک.</h2><p>در این مرحله، Purevia یک کاتالوگ قابل بررسی است. امکانات حساب کاربری، سفارش و پرداخت پس از آماده‌شدن زیرساخت مربوط فعال خواهند شد.</p></div><div className="trust-list"><span>اطلاعات ساختاریافته</span><span>پشتیبانی انسانی</span><span>طراحی RTL</span></div></section>
-    <footer className="storefront-footer shell"><div><Link className="brand storefront-brand" href="/"><span className="brand-mark" aria-hidden="true">PV</span><span className="brand-wordmark">PUREVIA</span></Link><p>فروشگاه اختصاصی برای انتخاب‌های روشن.</p></div><div className="footer-links"><Link href="#about">درباره Purevia</Link><Link href="#guide">راهنمای انتخاب</Link><Link href="/compare">مقایسه محصولات</Link></div><small>Purevia · Stage 1.4 · داده‌های آزمایشی با برچسب روشن</small></footer>
+    <footer className="storefront-footer shell"><div><Link className="brand storefront-brand" href="/"><span className="brand-mark brand-mark-word" aria-hidden="true">PV</span><span className="brand-wordmark">PUREVIA</span></Link><p>فروشگاه اختصاصی برای انتخاب‌های روشن.</p></div><div className="footer-links"><Link href="#about">درباره Purevia</Link><Link href="#guide">راهنمای انتخاب</Link><Link href="/compare">مقایسه محصولات</Link><Link href="#catalog">دسته‌بندی محصولات</Link></div><small>Purevia · Stage 1.4 · داده‌های آزمایشی با برچسب روشن</small></footer>
   </main>;
 }
