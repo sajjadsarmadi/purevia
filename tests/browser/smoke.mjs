@@ -86,10 +86,10 @@ async function assertNoRootOverflow(page, label) {
   });
   assert(result.length === 0, `root overflow on ${label}: ${JSON.stringify(result)}`);
 }
-async function selectAndWait(page, selector, value) {
+async function selectAndWait(page, selector, value, scope = page) {
   await Promise.all([
     page.waitForResponse((response) => response.url().includes("/api/v1/products?") && response.request().method() === "GET"),
-    page.locator(selector).selectOption(value)
+    scope.locator(selector).selectOption(value)
   ]);
   await page.waitForTimeout(100);
 }
@@ -97,27 +97,29 @@ async function runScenarioA(page, viewport) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   await assertNoRootOverflow(page, `catalog-${viewport.name}`);
   await page.getByRole("link", { name: new RegExp(fixture.compareA.nameFa) }).waitFor({ state: "visible" });
-  await selectAndWait(page, "#brand-filter", fixture.brandA.slug);
+  const filterScope = viewport.width <= 700 ? (await page.getByRole("button", { name: /فیلترها/ }).click(), page.getByTestId("catalog-filter-drawer")) : page;
+  const filterSelector = (selector) => viewport.width <= 700 ? `${selector}-mobile` : selector;
+  await selectAndWait(page, filterSelector("#brand-filter"), fixture.brandA.slug, filterScope);
   const brandSlugs = await visibleSet(page);
   assert(brandSlugs.has(fixture.compareA.slug) && brandSlugs.has(fixture.compareB.slug), "brand filter omitted expected Brand A products");
   assert(!brandSlugs.has(fixture.brandBProduct.slug), "brand filter leaked Brand B product");
-  await page.locator("#brand-filter").selectOption("");
-  await selectAndWait(page, "#category-filter", fixture.categoryB.slug);
+  await filterScope.locator(filterSelector("#brand-filter")).selectOption("");
+  await selectAndWait(page, filterSelector("#category-filter"), fixture.categoryB.slug, filterScope);
   const categorySlugs = await visibleSet(page);
   assert(categorySlugs.has(fixture.categoryBProduct.slug) && !categorySlugs.has(fixture.compareA.slug), "category filter returned an incorrect result set");
-  await selectAndWait(page, "#brand-filter", fixture.brandA.slug);
+  await selectAndWait(page, filterSelector("#brand-filter"), fixture.brandA.slug, filterScope);
   const intersectionSlugs = await visibleSet(page);
   assert(intersectionSlugs.has(fixture.categoryBProduct.slug) && !intersectionSlugs.has(fixture.compareA.slug), "combined filters are not an intersection");
-  await page.locator("#catalog-search").fill("محصول دسته B");
+  await filterScope.locator(filterSelector("#catalog-search")).fill("محصول دسته B");
   await page.waitForResponse((response) => response.url().includes("/api/v1/products?") && response.request().method() === "GET").catch(() => undefined);
   await page.getByRole("link", { name: new RegExp(fixture.categoryBProduct.nameFa) }).waitFor({ state: "visible" });
   const searchSlugs = await visibleSet(page);
   assert(searchSlugs.size === 1 && searchSlugs.has(fixture.categoryBProduct.slug), "search + filters did not isolate the expected product");
-  await page.locator("#catalog-search").fill("نامی-که-وجود-ندارد");
+  await filterScope.locator(filterSelector("#catalog-search")).fill("نامی-که-وجود-ندارد");
   await page.getByText("محصولی با این فیلتر پیدا نشد.").waitFor({ state: "visible" });
-  await page.locator("#catalog-search").fill("");
-  await page.locator("#brand-filter").selectOption("");
-  await page.locator("#category-filter").selectOption("");
+  await filterScope.locator(filterSelector("#catalog-search")).fill("");
+  await filterScope.locator(filterSelector("#brand-filter")).selectOption("");
+  await filterScope.locator(filterSelector("#category-filter")).selectOption("");
   await page.getByRole("link", { name: new RegExp(fixture.compareA.nameFa) }).waitFor({ state: "visible" });
   const cleared = await visibleSet(page);
   assert(cleared.has(fixture.compareA.slug) && cleared.has(fixture.categoryBProduct.slug), "clearing filters did not restore results");
@@ -265,16 +267,40 @@ async function tabUntil(page, predicate, limit = 80) {
 async function runScenarioE(page, viewport) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   await assertNoRootOverflow(page, `keyboard-catalog-${viewport.name}`);
-  await page.locator("body").focus();
-  const searchFocus = await tabUntil(page, (info) => info?.id === "catalog-search");
-  assert(searchFocus.focusVisible && searchFocus.visible, "catalog search focus is not visibly indicated");
-  await page.keyboard.type(fixture.categoryBProduct.nameFa);
-  await page.getByRole("link", { name: new RegExp(fixture.categoryBProduct.nameFa) }).waitFor({ state: "visible" });
-  const brandFocus = await tabUntil(page, (info) => info?.id === "brand-filter");
-  assert(brandFocus.focusVisible, "brand filter focus is not visible");
-  await page.keyboard.press("Home"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
-  await page.locator("#catalog-search").fill("");
-  await page.locator("#brand-filter").selectOption("");
+  let searchFocus;
+  let brandFocus;
+  if (viewport.width <= 700) {
+    const filterButton = page.getByRole("button", { name: /فیلترها/ });
+    await filterButton.focus();
+    assert((await focusInfo(page)).focusVisible, "mobile filter button focus is not visible");
+    await page.keyboard.press("Enter");
+    const filterScope = page.getByTestId("catalog-filter-drawer");
+    const searchInput = filterScope.locator("#catalog-search-mobile");
+    await searchInput.focus();
+    searchFocus = await focusInfo(page);
+    assert(searchFocus?.id === "catalog-search-mobile" && searchFocus.focusVisible, "mobile catalog search focus is not visibly indicated");
+    await page.keyboard.type(fixture.categoryBProduct.nameFa);
+    await page.getByRole("link", { name: new RegExp(fixture.categoryBProduct.nameFa) }).waitFor({ state: "visible" });
+    const brandInput = filterScope.locator("#brand-filter-mobile");
+    await brandInput.focus();
+    brandFocus = await focusInfo(page);
+    assert(brandFocus?.id === "brand-filter-mobile" && brandFocus.focusVisible, "mobile brand filter focus is not visible");
+    await page.keyboard.press("Home"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    await searchInput.fill("");
+    await brandInput.selectOption("");
+    await page.keyboard.press("Escape");
+  } else {
+    await page.locator("body").focus();
+    searchFocus = await tabUntil(page, (info) => info?.id === "catalog-search");
+    assert(searchFocus.focusVisible && searchFocus.visible, "catalog search focus is not visibly indicated");
+    await page.keyboard.type(fixture.categoryBProduct.nameFa);
+    await page.getByRole("link", { name: new RegExp(fixture.categoryBProduct.nameFa) }).waitFor({ state: "visible" });
+    brandFocus = await tabUntil(page, (info) => info?.id === "brand-filter");
+    assert(brandFocus.focusVisible, "brand filter focus is not visible");
+    await page.keyboard.press("Home"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    await page.locator("#catalog-search").fill("");
+    await page.locator("#brand-filter").selectOption("");
+  }
   const firstCheckbox = await tabUntil(page, (info) => info?.tag === "INPUT" && info?.type === "checkbox");
   assert(firstCheckbox.visible, "first compare checkbox is not reachable");
   await page.keyboard.press("Space");

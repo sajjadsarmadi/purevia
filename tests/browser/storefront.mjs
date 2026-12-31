@@ -76,7 +76,8 @@ async function runHome(page, viewport, fixtureData) {
   await page.locator(`[data-product-slug="${fixtureData.first.slug}"]`).last().scrollIntoViewIfNeeded();
   const checkbox = page.locator(`article.product-card[data-product-slug="${fixtureData.first.slug}"] input[type=checkbox]`);
   await checkbox.check();
-  await page.locator("#brand-filter").selectOption(fixtureData.brand.slug);
+  const filterScope = viewport.width <= 700 ? (await page.getByRole("button", { name: /فیلترها/ }).click(), page.getByTestId("catalog-filter-drawer")) : page;
+  await filterScope.locator(viewport.width <= 700 ? "#brand-filter-mobile" : "#brand-filter").selectOption(fixtureData.brand.slug);
   await page.waitForResponse((response) => response.url().includes("/api/v1/products?") && response.request().method() === "GET").catch(() => undefined);
   assert(await page.locator(".compare-dock-item").count() >= 1, "compare selection was lost after filter change");
   await page.screenshot({ path: path.join(evidenceDir, `home-${viewport.name}.png`), fullPage: true });
