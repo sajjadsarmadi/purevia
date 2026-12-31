@@ -231,14 +231,15 @@ async function runScenarioD(page, viewport) {
     page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? "unknown" }));
     await page.locator("#demo-name").fill(`qg-final-outage-${nowTag()}`);
     await page.getByTestId("demo-save").press("Enter");
-    const alert = page.locator("div.notice.error[role='alert']");
-    await alert.waitFor({ state: "visible" });
+    const errorNotice = page.locator("div.notice.error");
+    const alert = page.getByRole("alert").filter({ hasText: /ارتباط با سرویس برقرار نشد/ });
+    await errorNotice.waitFor({ state: "visible" });
     const errorText = await alert.innerText();
     assert(!/stack|TypeError|Error:\s|at \//i.test(errorText), "outage error exposed internal details");
     assert(/ارتباط|سرویس|ذخیره/i.test(errorText), "outage message is not user-readable");
     apiRestart = await restartApi();
     outageStarted = false;
-    const retry = alert.getByRole("button", { name: "تلاش مجدد" });
+    const retry = errorNotice.getByRole("button", { name: "تلاش مجدد" });
     await retry.focus(); await page.keyboard.press("Enter");
     await page.locator("#demo-name").waitFor({ state: "visible" });
     const recoveredValue = `qg-final-recovered-${nowTag()}`;
