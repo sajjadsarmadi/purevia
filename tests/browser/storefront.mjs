@@ -54,7 +54,7 @@ async function runHome(page, viewport, fixtureData) {
   assert(await search.count() === 1, "catalog search should have one desktop instance in the DOM");
   if (viewport.width <= 700) {
     await page.getByRole("button", { name: "منو" }).click();
-    await page.getByRole("link", { name: "جست‌وجوی محصولات" }).waitFor({ state: "visible" });
+    await page.locator("#mobile-storefront-nav").getByRole("link", { name: "جست‌وجوی محصولات" }).waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     assert(await page.getByRole("button", { name: "منو" }).getAttribute("aria-expanded") === "false", "Escape did not close mobile menu");
     await page.getByRole("button", { name: /فیلترها/ }).click();
@@ -64,7 +64,7 @@ async function runHome(page, viewport, fixtureData) {
     await axe(page, `filter-drawer-${viewport.name}`);
     await page.keyboard.press("Escape");
   } else {
-    await page.getByRole("button", { name: /محصولات/ }).click();
+    await page.locator(".nav-menu-trigger").click();
     await page.getByRole("heading", { name: "محصولات را بر اساس مسیر خود ببینید" }).waitFor({ state: "visible" });
     await axe(page, `mega-menu-${viewport.name}`);
     await page.keyboard.press("Escape");
