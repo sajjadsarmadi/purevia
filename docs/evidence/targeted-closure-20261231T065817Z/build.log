@@ -1,0 +1,43 @@
+command=pnpm --filter @purevia/web build
+started=2026-12-31T06:58:24Z
+$ next build
+   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1807ms
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/11) ...
+   Generating static pages (2/11) 
+   Generating static pages (5/11) 
+   Generating static pages (8/11) 
+ ✓ Generating static pages (11/11)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    2.54 kB         112 kB
+├ ○ /_not-found                            994 B         103 kB
+├ ○ /admin                               3.92 kB         110 kB
+├ ƒ /brand/[slug]                        2.54 kB         112 kB
+├ ƒ /category/[slug]                     2.54 kB         112 kB
+├ ƒ /compare                             1.66 kB         111 kB
+├ ○ /demo                                1.86 kB         111 kB
+├ ○ /design-system                       2.85 kB         112 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ƒ /products/[slug]                     1.71 kB         111 kB
+├ ○ /robots.txt                            130 B         103 kB
+└ ƒ /sitemap.xml                           130 B         103 kB
++ First Load JS shared by all             102 kB
+  ├ chunks/268-a4a5cf8ecea2932f.js       46.2 kB
+  ├ chunks/86c60d10-9c3fd2d004112f6a.js  54.2 kB
+  └ other shared chunks (total)          1.93 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit_code=0
+finished=2026-12-31T06:58:39Z

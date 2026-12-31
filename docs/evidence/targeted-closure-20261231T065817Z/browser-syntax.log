@@ -1,0 +1,4 @@
+command=node --check tests/browser/design-system.mjs
+started=2026-12-31T06:58:39Z
+exit_code=0
+finished=2026-12-31T06:58:39Z
