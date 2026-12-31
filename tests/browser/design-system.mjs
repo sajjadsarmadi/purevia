@@ -45,8 +45,9 @@ async function checkAdvancedInteractions(page) {
     assert(await tablist.locator('[role="tab"][aria-selected="true"]').count() === 1, "each tablist must expose exactly one active tab");
     for (const tab of await groupTabs.all()) {
       const controls = await tab.getAttribute("aria-controls");
-      assert(Boolean(controls && await page.locator(`#${controls}`).count() === 1), "each tab must control one panel");
-      assert(await page.locator(`#${controls}`).getAttribute("aria-labelledby") === await tab.getAttribute("id"), "tab and panel ARIA linkage must be bidirectional");
+      const linkage = await tab.evaluate((element) => { const panelId = element.getAttribute("aria-controls"); const panel = panelId ? document.getElementById(panelId) : null; return { panelId, exists: Boolean(panel), labelledBy: panel?.getAttribute("aria-labelledby") ?? null }; });
+      assert(Boolean(controls && linkage.exists), `each tab must control one panel: ${JSON.stringify(linkage)}`);
+      assert(linkage.labelledBy === await tab.getAttribute("id"), "tab and panel ARIA linkage must be bidirectional");
     }
     const initial = await group.locator('[role="tabpanel"]').innerText();
     const activeBefore = await tablists[0].locator('[role="tab"][aria-selected="true"]').getAttribute("id");
