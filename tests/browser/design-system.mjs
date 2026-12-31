@@ -36,12 +36,36 @@ async function checkAdvancedInteractions(page) {
   assert(new Set(ids).size === ids.length, "all DOM ids must be unique");
   const labels = await page.locator("label[for]").evaluateAll((elements) => elements.map((element) => element.getAttribute("for")));
   assert(labels.every((id) => id && ids.includes(id)), "every label must reference an existing unique control");
-  const beforeTab = await page.locator('[role="tabpanel"]').first().innerText();
-  await tabs.first().focus();
-  await page.keyboard.press("ArrowLeft");
-  assert(await page.locator('[role="tab"][aria-selected="true"]').count() === 1, "tab selection must expose one active tab");
-  assert((await page.locator('[role="tabpanel"]').first().innerText()) !== beforeTab, "Arrow navigation must change tab content");
-  for (const tab of await page.getByRole("tab").all()) assert(await tab.getAttribute("aria-controls") && await page.locator(`#${await tab.getAttribute("aria-controls")}`).count() === 1, "each tab must control one panel");
+  const tablists = await page.getByRole("tablist").all();
+  let firstGroupActive;
+  for (const tablist of tablists) {
+    const group = tablist.locator('xpath=..');
+    const groupTabs = tablist.getByRole("tab");
+    assert(await groupTabs.count() >= 2, "each tablist must contain at least two tabs");
+    assert(await tablist.locator('[role="tab"][aria-selected="true"]').count() === 1, "each tablist must expose exactly one active tab");
+    for (const tab of await groupTabs.all()) {
+      const controls = await tab.getAttribute("aria-controls");
+      assert(Boolean(controls && await page.locator(`#${controls}`).count() === 1), "each tab must control one panel");
+      assert(await page.locator(`#${controls}`).getAttribute("aria-labelledby") === await tab.getAttribute("id"), "tab and panel ARIA linkage must be bidirectional");
+    }
+    const initial = await group.locator('[role="tabpanel"]').innerText();
+    const activeBefore = await tablists[0].locator('[role="tab"][aria-selected="true"]').getAttribute("id");
+    const first = groupTabs.first();
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    assert(await tablist.locator('[role="tab"][aria-selected="true"]').count() === 1, "ArrowRight must keep one active tab in the current group");
+    assert((await group.locator('[role="tabpanel"]').innerText()) !== initial, "ArrowRight must change current tab content");
+    await page.keyboard.press("ArrowLeft");
+    assert(await groupTabs.first().getAttribute("aria-selected") === "true", "ArrowLeft must return to the first tab in RTL");
+    await page.keyboard.press("End");
+    assert(await groupTabs.last().getAttribute("aria-selected") === "true", "End must select the last tab");
+    await page.keyboard.press("Home");
+    assert(await groupTabs.first().getAttribute("aria-selected") === "true", "Home must select the first tab");
+    if (!firstGroupActive) firstGroupActive = activeBefore;
+    if (tablist !== tablists[0]) assert(await tablists[0].locator('[role="tab"][aria-selected="true"]').getAttribute("id") === firstGroupActive, "changing a tab group must not change another group's active tab");
+  }
+  assert(await page.locator('[data-testid="tabs-invalid-default"] [role="tab"][aria-selected="true"]').count() === 1, "invalid default must fall back to one active tab");
+  assert(await page.locator('[data-testid="tabs-empty-demo"]').getByRole("status").count() === 1, "empty tabs must expose an accessible empty state");
 
   const dialogTrigger = await expectVisible(page, '[data-testid="dialog-demo-trigger"]', "dialog trigger");
   await dialogTrigger.focus();
@@ -50,6 +74,11 @@ async function checkAdvancedInteractions(page) {
   assert(await dialog.getAttribute("role") === "dialog", "dialog must have role=dialog");
   const activeInside = await page.evaluate(() => { const dialog = document.querySelector('[data-testid="dialog-demo"]'); return Boolean(dialog && dialog.contains(document.activeElement)); });
   assert(activeInside, "focus must move into dialog");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  assert(await page.evaluate(() => document.querySelector('[data-testid="dialog-demo"]')?.contains(document.activeElement) ?? false), "Tab must stay inside dialog");
+  await page.keyboard.press("Shift+Tab");
+  assert(await page.evaluate(() => document.querySelector('[data-testid="dialog-demo"]')?.contains(document.activeElement) ?? false), "Shift+Tab must stay inside dialog");
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid") === "dialog-demo-trigger"), "focus must return to dialog trigger");
@@ -68,18 +97,32 @@ async function checkAdvancedInteractions(page) {
   await toastTrigger.focus();
   await page.keyboard.press("Enter");
   const toast = await expectVisible(page, '[data-testid="toast-demo"]', "toast");
-  assert(["status", "alert"].includes(await toast.getAttribute("role")), "toast must have status or alert role");
-  await toast.getByRole("button", { name: /بستن|close/i }).first().press("Enter").catch(() => undefined);
+  assert(await toast.getAttribute("role") === "status", "success toast must use status role");
+  await toast.getByRole("button", { name: /بستن|close/i }).first().press("Enter");
+  await toast.waitFor({ state: "hidden" });
+  const errorToastTrigger = await expectVisible(page, '[data-testid="toast-error-demo-trigger"]', "error toast trigger");
+  await errorToastTrigger.press("Enter");
+  const errorToast = await expectVisible(page, '[data-testid="toast-error-demo"]', "error toast");
+  assert(await errorToast.getAttribute("role") === "alert", "error toast must use alert role");
+  await errorToast.getByRole("button", { name: /بستن|close/i }).press("Enter");
+  await errorToast.waitFor({ state: "hidden" });
 
   const pagination = await expectVisible(page, '[data-testid="pagination-demo"]', "pagination");
   const paginationButtons = pagination.getByRole("button");
   assert(await paginationButtons.count() >= 3, "pagination needs previous, pages, and next controls");
-  await paginationButtons.nth(1).focus();
-  await page.keyboard.press("Enter");
-  assert(await pagination.locator('[aria-current="page"]').count() === 1, "pagination must expose aria-current");
+  await pagination.getByRole("button", { name: "صفحه ۲" }).press("Enter");
+  assert(await pagination.getByRole("button", { name: "صفحه ۲" }).getAttribute("aria-current") === "page", "pagination must move to page two");
+  await pagination.getByRole("button", { name: "بعدی" }).press("Enter");
+  assert(await pagination.getByRole("button", { name: "صفحه ۳" }).getAttribute("aria-current") === "page", "pagination must move to page three");
+  assert(await pagination.getByRole("button", { name: "بعدی" }).isDisabled(), "next must be disabled on the last page");
 
   const expiry = await expectVisible(page, '[data-testid="expiry-demo"]', "expiry display");
   assert((await expiry.innerText()).trim().length > 0, "expiry display must contain a readable date/status");
+  assert((await page.getByTestId("expiry-past-demo").innerText()).includes("منقضی"), "an expiry less than a day past must be expired");
+  assert((await page.getByTestId("expiry-invalid-demo").innerText()).includes("نامعتبر"), "invalid expiry must be announced");
+  assert((await page.getByTestId("expiry-unknown-demo").innerText()).includes("نامشخص"), "unknown expiry must be announced");
+  assert((await page.getByTestId("price-zero-demo").innerText()).includes("۰"), "zero price must remain visible");
+  assert((await page.getByTestId("price-invalid-demo").innerText()).includes("—"), "negative price must be invalid");
   const table = await expectVisible(page, '[data-testid="table-demo"]', "table");
   assert(await table.getByRole("columnheader").count() >= 1, "table must expose semantic column headers");
 }
@@ -107,8 +150,9 @@ async function runViewport(viewport, reducedMotion) {
     await checkAdvancedInteractions(page);
     assert(consoleErrors.length === 0, `unexpected browser console errors at ${viewport.name}: ${JSON.stringify(consoleErrors)}`);
     if (reducedMotion) {
-      const motion = await page.evaluate(() => ({ reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, animations: document.getAnimations().length }));
+      const motion = await page.evaluate(() => { const elements = [...document.querySelectorAll("*")]; const durations = elements.flatMap((element) => { const style = getComputedStyle(element); return [style.animationDuration, style.transitionDuration].map((value) => Number.parseFloat(value) || 0); }); return { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, animations: document.getAnimations().length, maxDurationSeconds: Math.max(0, ...durations) }; });
       assert(motion.reduced, "reduced-motion media preference was not applied");
+      assert(motion.maxDurationSeconds <= 0.02, `reduced-motion durations must be <=20ms: ${motion.maxDurationSeconds}`);
     }
     await page.screenshot({ path: path.join(evidenceDir, `DS-${viewport.name}-${reducedMotion ? "reduced" : "normal"}.png`), fullPage: true });
     results.push({ status: "PASS", viewport: viewport.name, reducedMotion, overflow, font, fontRequests, axeViolations: axe.violations.length, consoleErrors });
