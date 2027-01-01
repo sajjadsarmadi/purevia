@@ -19,7 +19,7 @@ const preferences = [
 type Recommendation = { product: Product; reason: string };
 
 function rankProducts(products: Product[], goal: string, preference: string, categoryId?: string): Recommendation[] {
-  const eligible = products.filter((product) => product.isPublished && product.stockStatus !== "out_of_stock" && (!categoryId || product.categoryId === categoryId));
+  const eligible = products.filter((product) => product.isPublished && (!categoryId || product.categoryId === categoryId));
   return eligible.map((product) => {
     let score = 0;
     const text = `${product.shortDescription} ${product.fullDescription} ${Object.values(product.attributes).join(" ")}`.toLocaleLowerCase();
@@ -27,11 +27,13 @@ function rankProducts(products: Product[], goal: string, preference: string, cat
     if (goal === "شناخت کلی محصولات") score += product.fullDescription.trim().length > 0 ? 2 : 0;
     if (preference === "اطلاعات ساختاریافته") score += Object.keys(product.attributes).length * 3;
     if (preference === "قیمت و موجودی") score += Number.isFinite(product.priceMinor) ? 2 : 0;
+    if (product.stockStatus === "in_stock") score += 2;
+    if (product.stockStatus === "out_of_stock") score -= 1;
     if (preference === "خواندن توضیحات محصول") score += text.length > 80 ? 3 : 0;
     return { product, score };
   }).sort((a, b) => b.score - a.score || a.product.priceMinor - b.product.priceMinor).slice(0, 3).map(({ product, score }) => ({
     product,
-    reason: score > 3 ? "بر اساس اطلاعات واقعی همین کاتالوگ انتخاب شده است." : "اطلاعات موجود برای یک انتخاب اولیه کافی است؛ جزئیات را بررسی کنید."
+    reason: product.stockStatus === "out_of_stock" ? "این محصول در کاتالوگ هست؛ وضعیت موجودی را پیش از انتخاب بررسی کنید." : score > 3 ? "بر اساس اطلاعات واقعی همین کاتالوگ انتخاب شده است." : "اطلاعات موجود برای یک انتخاب اولیه کافی است؛ جزئیات را بررسی کنید."
   }));
 }
 
