@@ -1,43 +1,58 @@
-# Purevia Stage 1.4 — Final Closure (current working evidence)
+# Purevia Stage 1.4 — Final Closure
 
-## Scope and guardrail
+## Scope
 
 This closure covers **Stage 1.4 only**. Stage 1.5 (commerce engine, OTP, cart, checkout, orders, payments and deployment) was not started.
 
 Repository: https://github.com/sajjadsarmadi/purevia  
-Baseline: `29a07b2e8c8921540872cd9112d2e643165cc85b`  
-Environment: Node `v24.24.0`, pnpm `11.25.0`.
+Tested commit: `d28120646a8ef31fe0253e8ed1214f67215162e0`  
+Workflow: [Purevia Quality Gate 02, Run 53132035262](https://github.com/sajjadsarmadi/purevia/actions/runs/53132035262)  
+Job: `quality-gate`, SUCCESS, Run Attempt 1.
 
-## Review of Astra's delivery
+## Corrective work
 
-Astra supplied `Purevia-stage-1.4-final.zip` and an implementation report. The report honestly marked browser execution **BLOCKED** in its executor. The archive contained the source and older evidence, but no new browser run proving the delivered source.
+- Centralized comparison state in `apps/web/src/lib/compare.ts`; selections survive filters, detail-page entry, URL updates, refresh and Local Storage updates, with a hard cap of three unique products.
+- Added safe comparison loading/error handling and removal synchronization.
+- Completed the purchase guide's loading, error, retry, empty, ready, back and reset states; preference selection changes a catalog-backed ranking and returns explainable links.
+- Distinguished confirmed product 404 from temporary API failure in the product route.
+- Removed the unconditional `InStock` claim from Product JSON-LD. Availability is emitted only from a valid public stock status and only valid public product fields are included.
+- Added and executed the dedicated Storefront browser suite and retained the prior Regression and Design System suites.
 
-The following gaps were found and corrected in this working tree:
+## Final evidence from Run 53132035262
 
-- comparison state is now centralized in `apps/web/src/lib/compare.ts` and survives catalog filtering, detail-page entry, URL updates and local-storage updates;
-- comparison is capped at three unique slugs and a failed product fetch returns a visible error/retry state instead of an indefinite loading state;
-- the purchase guide now has explicit loading, error, retry, empty and ready states; preference selection changes the catalog-backed ranking and recommendations;
-- product metadata distinguishes confirmed 404 from temporary API failure;
-- Product JSON-LD no longer claims `InStock` unconditionally and only publishes valid public product data.
+| Group | Records | PASS | FAIL | BLOCKED |
+|---|---:|---:|---:|---:|
+| Automated API/database/security/regression | 17 | 17 | 0 | 0 |
+| Browser Regression (A–E) | 28 | 28 | 0 | 0 |
+| Design System E2E | 10 | 10 | 0 | 0 |
+| Stage 1.4 Storefront E2E | 10 | 10 | 0 | 0 |
+| **Total recorded test records** | **65** | **65** | **0** | **0** |
 
-## Evidence executed in this environment
+- PNG screenshots: **50**.
+- Axe violations: **0** in recorded tested states.
+- Page errors / unexpected browser errors: **0**.
+- The API outage's expected `ERR_CONNECTION_REFUSED` network events are recorded in the recovery scenarios; they are not reported as unexpected browser errors.
+- Local Vazirmatn font request and font readiness passed in all ten Design System states.
+- Root overflow passed in all eight Design System viewports.
 
-| Check | Result | Evidence |
-|---|---|---|
-| `pnpm install --frozen-lockfile` | PASS (pre-existing workspace install) | `docs/evidence/stage-1.4-local/` |
-| Node/pnpm versions | PASS | `docs/evidence/stage-1.4-local/node-version.txt`, `pnpm-version.txt` |
-| TypeScript after changes | PASS | `docs/evidence/stage-1.4-local/typecheck-after-code.log` |
-| ESLint after changes | PASS | `docs/evidence/stage-1.4-local/lint-after-code.log` |
-| 17 automated API/database/security/regression tests | PASS | `docs/evidence/stage-1.4-local/test-after-code.log` |
-| Production build | PASS | `docs/evidence/stage-1.4-local/build-after-code.log` |
-| API `/health`, web `/demo`, public 404 | PASS | `docs/evidence/stage-1.4-local/` and command output |
-| Playwright Chromium installation | BLOCKED | `docs/evidence/stage-1.4-local/playwright-install-writable.log` (CDN returned HTTP 403) |
-| Browser E2E, screenshots, axe and Lighthouse | BLOCKED | No Chromium binary was available in this environment |
+## Lighthouse laboratory result
 
-A browser PASS is not claimed from this environment. GitHub Actions with its Ubuntu Chromium runner remains the required independent browser evidence.
+Run against the production build on the GitHub-hosted Chromium runner:
 
-## Acceptance status
+| Metric | Result |
+|---|---:|
+| Performance | 94/100 |
+| Accessibility | 100/100 |
+| Best Practices | 100/100 |
+| SEO | 100/100 |
+| LCP | 2424.37 ms |
+| CLS | 0.0122 |
+| TBT | 214.5 ms |
 
-`PARTIALLY COMPLETE — DOCUMENTED BLOCKERS`
+These are controlled laboratory values, not real-user field measurements.
 
-The source-level and non-browser checks above pass. Full Stage 1.4 acceptance is blocked until the updated commit is executed in a real Chromium-capable CI run and the new storefront assertions, screenshots and accessibility checks are attached to that same run.
+## Acceptance
+
+`READY FOR INDEPENDENT ACCEPTANCE`
+
+This status means the required Stage 1.4 implementation and CI evidence are present. Owner and independent reviewer acceptance remain separate decisions. Stage 1.5 remains paused.

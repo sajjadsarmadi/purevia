@@ -1,23 +1,23 @@
 # Stage 1.4 CI report
 
-## Tested source
+- Commit: `d28120646a8ef31fe0253e8ed1214f67215162e0`
+- Run: [53132035262](https://github.com/sajjadsarmadi/purevia/actions/runs/53132035262)
+- Workflow: `Purevia Quality Gate 02`
+- Job: `quality-gate`
+- Status: **SUCCESS**
+- Artifact: `purevia-quality-gate-02`, 11,625,306 bytes
+- Artifact SHA256: `51bcd00088d7adb6f156ca1cb1d153942c295cd1f698f2e6882f63d24f1e12d1`
 
-- Baseline inspected: `29a07b2e8c8921540872cd9112d2e643165cc85b`
-- Working-tree changes are not represented by the older run `52942935666`.
-- A new CI run is required after committing the changes in this closure.
+## Results
 
-## Local verification
+- 17 automated tests PASS
+- 28 Browser Regression records PASS
+- 10 Design System E2E records PASS
+- 10 Stage 1.4 Storefront E2E records PASS
+- 50 PNG screenshots
+- 0 axe violations in tested states
+- 0 unexpected page errors
+- TypeScript, ESLint and production build PASS
+- Lighthouse: Performance 94, Accessibility 100, Best Practices 100, SEO 100
 
-- Node.js `v24.24.0`
-- pnpm `11.25.0`
-- TypeScript: PASS
-- ESLint: PASS
-- automated tests: 17 PASS
-- production build: PASS
-- HTTP smoke (`/health`, `/demo`, confirmed missing product 404): PASS
-- Playwright Chromium install: BLOCKED by the executor's CDN HTTP 403
-- Browser E2E / axe / screenshots / Lighthouse: NOT RUN because Chromium was unavailable
-
-## Rule
-
-No result from the prior CI run is reused as proof for code changed after that run. The next GitHub Actions run must publish stdout/stderr, exit codes, screenshots and the tested commit SHA together.
+The expected connection-refused events belong to the deliberate API-outage recovery scenario and are recorded as expected network failures, not unexpected browser errors.
