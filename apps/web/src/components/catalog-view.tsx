@@ -2,19 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { getBrands, getCategories, getProducts, type Brand, type Category, type Product } from "../lib/api";
+import { getBrands, getCategories, getProduct, getProducts, type Brand, type Category, type Product } from "../lib/api";
+import { compareLimit, readCompareSlugs, removeCompareSlug, writeCompareSlugs } from "../lib/compare";
 import { ProductCard } from "./product-card";
 import { Alert, Button, Drawer, Input, Select, SectionHeader } from "./ui";
-
-const compareStorageKey = "purevia.compare.slugs";
-
-function readCompareSlugs() {
-  if (typeof window === "undefined") return [];
-  try { const parsed = JSON.parse(window.localStorage.getItem(compareStorageKey) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : []; } catch { return []; }
-}
-function writeCompareSlugs(slugs: string[]) {
-  if (typeof window !== "undefined") window.localStorage.setItem(compareStorageKey, JSON.stringify(slugs));
-}
 
 export function CatalogView({ initialBrand, initialCategory }: { initialBrand?: string; initialCategory?: string }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -24,7 +15,8 @@ export function CatalogView({ initialBrand, initialCategory }: { initialBrand?: 
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState(initialBrand ?? "");
   const [category, setCategory] = useState(initialCategory ?? "");
-  const [compareSelection, setCompareSelection] = useState<Product[]>([]);
+  const [compareSlugs, setCompareSlugs] = useState<string[]>(() => readCompareSlugs());
+  const [compareProducts, setCompareProducts] = useState<Product[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [filterOpen, setFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -44,17 +36,31 @@ export function CatalogView({ initialBrand, initialCategory }: { initialBrand?: 
   };
   useEffect(() => { void Promise.all([getBrands(), getCategories()]).then(([brandResult, categoryResult]) => { setBrands(brandResult.data); setCategories(categoryResult.data); }).catch(() => undefined); }, []);
   useEffect(() => { const timer = window.setTimeout(() => setSearch(searchDraft), 260); return () => window.clearTimeout(timer); }, [searchDraft]);
-  useEffect(() => { setCompareSelection((current) => { const stored = readCompareSlugs(); return current.length ? current : products.filter((product) => stored.includes(product.slug)); }); }, [products]);
+  useEffect(() => {
+    const known = products.filter((product) => compareSlugs.includes(product.slug));
+    setCompareProducts((current) => {
+      const retained = current.filter((product) => compareSlugs.includes(product.slug));
+      return [...retained, ...known.filter((product) => !retained.some((item) => item.slug === product.slug))];
+    });
+    const missing = compareSlugs.filter((slug) => !known.some((product) => product.slug === slug));
+    if (!missing.length) return;
+    let active = true;
+    void Promise.all(missing.map((slug) => getProduct(slug).then((result) => result.data).catch(() => null))).then((loaded) => {
+      if (!active) return;
+      setCompareProducts((current) => [...current.filter((product) => compareSlugs.includes(product.slug)), ...loaded.filter((product): product is Product => Boolean(product) && !current.some((item) => item.slug === product?.slug))]);
+    });
+    return () => { active = false; };
+  }, [products, compareSlugs]);
+  useEffect(() => { writeCompareSlugs(compareSlugs); }, [compareSlugs]);
   useEffect(() => { loadProducts(); }, [search, brand, category]);
   const clearFilters = () => { setSearchDraft(""); setSearch(""); setBrand(""); setCategory(""); };
   const toggleCompare = (product: Product) => {
-    setCompareSelection((current) => {
-      const next = current.some((item) => item.id === product.id) ? current.filter((item) => item.id !== product.id) : current.length < 3 ? [...current, product] : current;
-      writeCompareSlugs(next.map((item) => item.slug));
+    setCompareSlugs((current) => {
+      const next = current.includes(product.slug) ? current.filter((item) => item !== product.slug) : current.length < compareLimit ? [...current, product.slug] : current;
       return next;
     });
   };
-  const removeCompare = (id: string) => setCompareSelection((current) => { const next = current.filter((item) => item.id !== id); writeCompareSlugs(next.map((item) => item.slug)); return next; });
+  const removeCompare = (slug: string) => setCompareSlugs((current) => removeCompareSlug(slug, current));
   const activeFilters = useMemo(() => [{ key: "search", label: search ? `جست‌وجو: ${search}` : "", clear: () => { setSearchDraft(""); setSearch(""); } }, { key: "brand", label: brands.find((item) => item.slug === brand)?.nameFa ?? "", clear: () => setBrand("") }, { key: "category", label: categories.find((item) => item.slug === category)?.title ?? "", clear: () => setCategory("") }].filter((item) => item.label), [search, brand, category, brands, categories]);
   const filterFields = (suffix = "") => <><Input label="جست‌وجوی محصولات" id={`catalog-search${suffix}`} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="نام یا SKU" /><Select label="برند" id={`brand-filter${suffix}`} value={brand} onChange={(event) => setBrand(event.target.value)}><option value="">همه برندها</option>{brands.map((item) => <option key={item.id} value={item.slug}>{item.nameFa}</option>)}</Select><Select label="دسته‌بندی" id={`category-filter${suffix}`} value={category} onChange={(event) => setCategory(event.target.value)}><option value="">همه دسته‌ها</option>{categories.map((item) => <option key={item.id} value={item.slug}>{item.title}</option>)}</Select><Button variant="ghost" size="sm" onClick={clearFilters}>پاک کردن فیلترها</Button></>;
   return <div className="catalog-layout premium-catalog-layout">
@@ -66,8 +72,8 @@ export function CatalogView({ initialBrand, initialCategory }: { initialBrand?: 
       {status === "loading" && <p className="notice" role="status">در حال دریافت کاتالوگ...</p>}
       {status === "error" && <Alert title="دریافت کاتالوگ انجام نشد"><span>ارتباط با سرویس برقرار نشد.</span><Button variant="outline" size="sm" onClick={loadProducts}>تلاش مجدد</Button></Alert>}
       {status === "ready" && products.length === 0 && <div className="catalog-empty"><p className="notice">محصولی با این فیلتر پیدا نشد.</p><Button variant="ghost" onClick={clearFilters}>بازگشت به همه محصولات</Button></div>}
-      {status === "ready" && products.length > 0 && <div className={`product-grid ${viewMode === "list" ? "is-list" : ""}`}>{products.map((product) => <ProductCard key={product.id} product={product} selected={compareSelection.some((item) => item.id === product.id)} onToggleCompare={() => toggleCompare(product)} />)}</div>}
-      {compareSelection.length > 0 && <div className="compare-dock"><div className="compare-dock-products">{compareSelection.map((item) => <button key={item.id} type="button" className="compare-dock-item" onClick={() => removeCompare(item.id)} aria-label={`حذف ${item.nameFa} از مقایسه`}>{item.nameFa} <span aria-hidden="true">×</span></button>)}</div><span>{compareSelection.length.toLocaleString("fa-IR")} محصول برای مقایسه</span><Link href={`/compare?ids=${compareSelection.map((item) => item.slug).join(",")}`}>مشاهده مقایسه ↙</Link></div>}
+      {status === "ready" && products.length > 0 && <div className={`product-grid ${viewMode === "list" ? "is-list" : ""}`}>{products.map((product) => <ProductCard key={product.id} product={product} selected={compareSlugs.includes(product.slug)} onToggleCompare={() => toggleCompare(product)} />)}</div>}
+      {compareSlugs.length > 0 && <div className="compare-dock"><div className="compare-dock-products">{compareSlugs.map((slug) => { const item = compareProducts.find((product) => product.slug === slug); return <button key={slug} type="button" className="compare-dock-item" onClick={() => removeCompare(slug)} aria-label={`حذف ${item?.nameFa ?? slug} از مقایسه`}>{item?.nameFa ?? slug} <span aria-hidden="true">×</span></button>; })}</div><span>{compareSlugs.length.toLocaleString("fa-IR")} محصول برای مقایسه</span><Link href={`/compare?ids=${compareSlugs.map((item) => encodeURIComponent(item)).join(",")}`}>مشاهده مقایسه ↙</Link></div>}
     </section>
     <Drawer open={filterOpen} onClose={() => setFilterOpen(false)} title="فیلترهای کاتالوگ" testId="catalog-filter-drawer">{filterFields("-mobile")}<Link className="text-link" href="/compare" onClick={() => setFilterOpen(false)}>صفحه مقایسه مستقل ←</Link></Drawer>
   </div>;

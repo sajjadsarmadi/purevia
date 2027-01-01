@@ -90,10 +90,17 @@ async function runWizard(page) {
   const firstOption = page.locator(".wizard-options button").first();
   await firstOption.click();
   assert(await page.getByRole("heading", { name: "از کدام دسته شروع کنیم؟" }).isVisible(), "wizard did not advance to category");
+  await page.locator(".wizard-options button").first().click();
+  assert(await page.getByRole("heading", { name: "چه چیزی برای شما مهم‌تر است؟" }).isVisible(), "wizard did not advance to preference");
+  await page.locator(".wizard-options button").first().click();
+  await page.locator(".wizard-result-links a").first().waitFor({ state: "visible" });
+  assert(await page.locator(".wizard-result-links a").count() > 0, "wizard did not produce a catalog-backed recommendation");
   await page.locator(".wizard-back").click();
-  assert(await page.getByRole("heading", { name: "هدف شما چیست؟" }).isVisible(), "wizard back did not return to first step");
+  assert(await page.getByRole("heading", { name: "از کدام دسته شروع کنیم؟" }).isVisible(), "wizard back did not return to category step");
+  await page.locator(".wizard-back").click();
+  assert(await page.getByRole("heading", { name: "هدف شما چیست؟" }).isVisible(), "wizard second back did not return to goal step");
   await page.screenshot({ path: path.join(evidenceDir, "wizard-back.png"), fullPage: true });
-  return { status: "PASS", expected: "wizard next/back and direct catalog path", actual: "step 1 -> step 2 -> step 1" };
+  return { status: "PASS", expected: "wizard next/back, preference effect and catalog-backed recommendation", actual: "step 1 -> step 2 -> step 3 -> recommendation -> step 2 -> step 1" };
 }
 async function runProductAndCompare(page, fixtureData) {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });

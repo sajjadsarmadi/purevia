@@ -1,0 +1,9 @@
+0c0b41db7b2c94f303891b5cd5518e4513854803a6bb68393dd07616ef2afcd3  docs/evidence/stage-1.4-local/lint-after-code.log
+124320e18e93fe6b9ab752b855a9fdea2fdb795b025d51d0e3917d2f24b2b1b0  docs/evidence/stage-1.4-local/typecheck-after-code.log
+1acf35ba7a81d53e41971d981bc25c487856729fd68651de3222c1a2f856ec0f  docs/evidence/stage-1.4-local/pnpm-version.txt
+5b7fddc3af1164ca70861fb0576f97a7b79e4ec6925b88ac746ca3e6c7f90ef8  docs/evidence/stage-1.4-local/playwright-install-writable.log
+b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466  docs/evidence/stage-1.4-local/node-version.txt
+bbcacfa33dc70773aadc6c86d30d66c2979bb888e6a4e257669890d2f190d9ba  docs/evidence/stage-1.4-local/test-after-code.log
+cfd9f6557a9d544b370061f0d1993aa8604b783e55c8fb1beecd7a44d4a4e937  docs/evidence/stage-1.4-local/install-frozen.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/evidence/stage-1.4-local/storefront-syntax.log
+e93c7f5e44fdaf1c7359a8022ef39c0d08a3960710f7593254f1cd860fba76f2  docs/evidence/stage-1.4-local/build-after-code.log

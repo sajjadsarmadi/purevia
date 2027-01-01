@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getProduct, type Product } from "../lib/api";
+import { compareUrl, removeCompareSlug, sanitizeCompareSlugs, writeCompareSlugs } from "../lib/compare";
 import { Alert, Button, EmptyState, Loading, Price, SectionHeader } from "./ui";
 
 export function CompareView({ slugs }: { slugs: string[] }) {
-  const [selectedSlugs, setSelectedSlugs] = useState(() => slugs.slice(0, 3));
+  const [selectedSlugs, setSelectedSlugs] = useState(() => sanitizeCompareSlugs(slugs));
   const [products, setProducts] = useState<Product[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(slugs.length ? "loading" : "idle");
   const [error, setError] = useState("");
-  useEffect(() => { setSelectedSlugs(slugs.slice(0, 3)); }, [slugs.join(",")]);
+  useEffect(() => { setSelectedSlugs(sanitizeCompareSlugs(slugs)); writeCompareSlugs(slugs); }, [slugs.join(",")]);
   const load = useCallback(async () => {
     if (!selectedSlugs.length) { setProducts([]); setStatus("idle"); return; }
     setStatus("loading");
@@ -27,10 +28,9 @@ export function CompareView({ slugs }: { slugs: string[] }) {
   useEffect(() => { void load(); }, [load]);
   const keys = useMemo(() => Array.from(new Set(products.flatMap((product) => Object.keys(product.attributes)))), [products]);
   const remove = (slug: string) => {
-    const next = selectedSlugs.filter((item) => item !== slug);
+    const next = removeCompareSlug(slug, selectedSlugs);
     setSelectedSlugs(next);
-    const url = next.length ? `/compare?ids=${next.join(",")}` : "/compare";
-    window.history.replaceState({}, "", url);
+    window.history.replaceState({}, "", compareUrl(next));
   };
   if (!selectedSlugs.length) return <EmptyState title="محصولی برای مقایسه انتخاب نشده است">از کاتالوگ حداکثر سه محصول را برای مقایسه انتخاب کنید.</EmptyState>;
   if (status === "loading") return <Loading label="در حال ساخت جدول مقایسه..." />;
